@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FXVault Prime — Layanan Analisa Trading Forex Berbayar</title>
+<meta name="description" content="Layanan analisa dan sinyal forex profesional. Sinyal BUY/SELL akurat, manajemen risiko, dan edukasi trading dari analis berpengalaman.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230E141B'/%3E%3Cpath d='M7 21l5-6 4 3 6-8' stroke='%23E9B44C' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='22' cy='10' r='2.4' fill='%232BD576'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ DESIGN TOKENS ============ */
+:root{
+  --bg:#090D12; --bg2:#0D131A; --panel:#131B24; --panel2:#18222D; --panel3:#1E2A37;
+  --line:#243140; --line2:#314254;
+  --txt:#E8EEF3; --mut:#96A7B6; --faint:#6B7E8F;
+  --bull:#2BD576; --bull-dim:rgba(43,213,118,.12);
+  --bear:#F2564F; --bear-dim:rgba(242,86,79,.12);
+  --gold:#E9B44C; --gold-dim:rgba(233,180,76,.12);
+  --cy:#4FC3F7; --cy-dim:rgba(79,195,247,.12);
+  --radius:14px; --radius-sm:10px;
+  --shadow:0 18px 50px rgba(0,0,0,.45);
+  --font-d:'Space Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --font-m:'IBM Plex Mono',ui-monospace,'SFMono-Regular',Menlo,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);font-family:var(--font-d);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit;font-size:14px}
+::selection{background:var(--gold-dim);color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--font-m)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+
+/* ============ TICKER ============ */
+.ticker{background:#0A0F15;border-bottom:1px solid var(--line);overflow:hidden;white-space:nowrap}
+.ticker-track{display:inline-flex;gap:34px;padding:8px 0;font-family:var(--font-m);font-size:12px;animation:tick 40s linear infinite}
+.ticker:hover .ticker-track{animation-play-state:paused}
+.tk{display:inline-flex;align-items:center;gap:8px;color:var(--mut)}
+.tk b{color:var(--txt);font-weight:500}
+.tk .up{color:var(--bull)} .tk .down{color:var(--bear)}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* ============ HEADER / NAV ============ */
+.site-head{position:sticky;top:0;z-index:60;background:rgba(13,19,26,.88);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;letter-spacing:.2px}
+.brand .logo{width:34px;height:34px;flex:none}
+.brand small{display:block;font-size:10px;color:var(--mut);font-weight:500;letter-spacing:1.6px;text-transform:uppercase}
+.nav-links{display:flex;gap:4px;margin-left:auto;align-items:center}
+.nav-links a{padding:8px 13px;border-radius:9px;color:var(--mut);font-size:14px;font-weight:500}
+.nav-links a:hover{color:var(--txt);background:var(--panel2)}
+.nav-links a.active{color:var(--gold);background:var(--gold-dim)}
+.nav-cta{display:flex;gap:10px;align-items:center}
+.burger{display:none;background:none;border:1px solid var(--line2);color:var(--txt);width:40px;height:40px;border-radius:10px;align-items:center;justify-content:center}
+.mobile-menu{display:none;border-bottom:1px solid var(--line);background:var(--bg2);padding:10px 18px 16px}
+.mobile-menu.open{display:block}
+.mobile-menu a{display:block;padding:11px 12px;border-radius:9px;color:var(--mut)}
+.mobile-menu a.active{color:var(--gold);background:var(--gold-dim)}
+
+/* ============ BUTTONS ============ */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;padding:11px 19px;font-weight:600;font-size:14px;transition:transform .15s ease,background .15s ease,border-color .15s ease;color:var(--txt);background:var(--panel2)}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn-gold{background:linear-gradient(180deg,#F3C766,#E0A83A);color:#1A1305}
+.btn-gold:hover{background:linear-gradient(180deg,#F8D27E,#E7AE3E)}
+.btn-bull{background:var(--bull-dim);color:var(--bull);border-color:rgba(43,213,118,.35)}
+.btn-bear{background:var(--bear-dim);color:var(--bear);border-color:rgba(242,86,79,.35)}
+.btn-ghost{background:transparent;border-color:var(--line2);color:var(--txt)}
+.btn-ghost:hover{background:var(--panel2)}
+.btn-cy{background:var(--cy-dim);color:var(--cy);border-color:rgba(79,195,247,.35)}
+.btn-sm{padding:7px 13px;font-size:13px;border-radius:9px}
+.btn-lg{padding:14px 26px;font-size:15px}
+.btn-block{width:100%}
+.btn[disabled]{opacity:.45;cursor:not-allowed;transform:none}
+.ico{width:16px;height:16px;flex:none}
+.btn .ico{width:16px;height:16px}
+.feat .ic .ico{width:22px;height:22px}
+.hp .ico{width:15px;height:15px}
+.lock-note .ico{width:15px;height:15px}
+.plan li .ico{width:15px;height:15px;margin-top:2px}
+.admin-side button .ico{width:16px;height:16px}
+.badge .ico{width:13px;height:13px}
+
+/* ============ HERO ============ */
+.hero{padding:74px 0 56px;position:relative;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-family:var(--font-m);font-size:12px;color:var(--gold);text-transform:uppercase;letter-spacing:1.8px;margin-bottom:18px}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--bull);box-shadow:0 0 12px var(--bull)}
+h1{font-size:clamp(32px,4.6vw,52px);line-height:1.08;font-weight:700;letter-spacing:-.8px;margin-bottom:20px}
+h1 .g{color:var(--gold)}
+.hero p.lead{color:var(--mut);font-size:16.5px;max-width:560px;margin-bottom:28px}
+.hero-actions{display:flex;gap:13px;flex-wrap:wrap;margin-bottom:34px}
+.hero-points{display:flex;gap:26px;flex-wrap:wrap}
+.hp{display:flex;gap:10px;align-items:center;color:var(--mut);font-size:13.5px}
+.hp svg{color:var(--bull);flex:none}
+/* terminal card */
+.term{background:linear-gradient(180deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+.term-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line)}
+.term-bar i{width:10px;height:10px;border-radius:50%;display:block}
+.term-bar span{margin-left:auto;font-family:var(--font-m);font-size:11px;color:var(--faint)}
+.term-body{padding:18px}
+.term-row{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:9px;margin-bottom:8px;background:var(--bg2);font-family:var(--font-m);font-size:13px}
+.term-row .pair{color:var(--txt);font-weight:500}
+.term-row .px{color:var(--mut)}
+.pill{font-family:var(--font-m);font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px}
+.pill.buy{background:var(--bull-dim);color:var(--bull)}
+.pill.sell{background:var(--bear-dim);color:var(--bear)}
+.pill.gold{background:var(--gold-dim);color:var(--gold)}
+.pill.cy{background:var(--cy-dim);color:var(--cy)}
+.pill.mut{background:var(--panel3);color:var(--mut)}
+
+/* ============ STATS ============ */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:26px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 22px}
+.stat b{font-family:var(--font-m);font-size:26px;color:var(--gold);display:block}
+.stat span{color:var(--mut);font-size:13px}
+
+/* ============ SECTIONS ============ */
+section.block{padding:58px 0}
+.sec-head{max-width:640px;margin-bottom:34px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-head h2{font-size:clamp(24px,3vw,34px);letter-spacing:-.4px;margin:10px 0 12px}
+.sec-head p{color:var(--mut)}
+.sec-tag{font-family:var(--font-m);font-size:12px;color:var(--cy);text-transform:uppercase;letter-spacing:1.8px}
+
+/* feature grid */
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.feat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;transition:border-color .15s}
+.feat:hover{border-color:var(--line2)}
+.feat .ic{width:42px;height:42px;border-radius:11px;background:var(--gold-dim);color:var(--gold);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+.feat h3{font-size:16px;margin-bottom:8px}
+.feat p{color:var(--mut);font-size:13.5px}
+
+/* steps timeline */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;counter-reset:step}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;position:relative}
+.step .n{font-family:var(--font-m);font-size:13px;color:var(--gold);margin-bottom:12px;display:block}
+.step h3{font-size:16px;margin-bottom:8px}
+.step p{color:var(--mut);font-size:13.5px}
+
+/* cards analysis */
+.feed{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.signal{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
+.signal .chart{height:132px;background:var(--bg2);border-bottom:1px solid var(--line);position:relative}
+.signal .chart svg{width:100%;height:100%}
+.signal .body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.signal .meta{display:flex;gap:8px;flex-wrap:wrap}
+.signal h3{font-size:15.5px;line-height:1.35}
+.signal .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;font-family:var(--font-m);font-size:12px}
+.signal .levels div{background:var(--bg2);border-radius:9px;padding:9px 10px}
+.signal .levels small{display:block;color:var(--faint);font-size:10px;margin-bottom:3px}
+.signal .levels .l-entry{color:var(--cy)} .signal .levels .l-sl{color:var(--bear)} .signal .levels .l-tp{color:var(--bull)}
+.signal .foot{margin-top:auto;display:flex;gap:9px;align-items:center;justify-content:space-between}
+.lock-note{font-size:12.5px;color:var(--faint);display:flex;gap:7px;align-items:center}
+
+/* pricing */
+.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.plan{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;display:flex;flex-direction:column;position:relative}
+.plan.featured{border-color:var(--gold);background:linear-gradient(180deg,var(--gold-dim),var(--panel) 55%)}
+.plan .badge-top{position:absolute;top:-12px;left:50%;transform:translateX(-50%)}
+.plan h3{font-size:16px}
+.plan .pname{color:var(--mut);font-size:13px;margin-bottom:16px}
+.plan .price{font-family:var(--font-m);font-size:30px;font-weight:600;color:var(--txt)}
+.plan .price small{font-size:13px;color:var(--faint);font-weight:400}
+.plan ul{list-style:none;margin:20px 0 24px;display:flex;flex-direction:column;gap:11px}
+.plan li{display:flex;gap:10px;font-size:13.5px;color:var(--mut)}
+.plan li svg{color:var(--bull);flex:none;margin-top:2px}
+.plan li.off{color:var(--faint)} .plan li.off svg{color:var(--faint)}
+
+/* testimonials */
+.testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.testi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+.testi .stars{color:var(--gold);font-family:var(--font-m);letter-spacing:2px;margin-bottom:12px;font-size:13px}
+.testi p{color:var(--mut);font-size:14px;margin-bottom:16px}
+.testi .who{display:flex;align-items:center;gap:12px}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--panel3);display:flex;align-items:center;justify-content:center;font-weight:600;color:var(--gold);font-family:var(--font-m);font-size:14px}
+.testi .who b{display:block;font-size:13.5px}
+.testi .who span{font-size:12px;color:var(--faint)}
+
+/* FAQ */
+.faq{max-width:780px;margin:0 auto}
+.faq-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-sm);margin-bottom:12px;overflow:hidden}
+.faq-q{width:100%;background:none;border:none;color:var(--txt);text-align:left;padding:18px 20px;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:14px;align-items:center}
+.faq-q svg{flex:none;color:var(--gold);transition:transform .2s}
+.faq-item.open .faq-q svg{transform:rotate(45deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .25s ease;color:var(--mut);font-size:14px}
+.faq-a div{padding:0 20px 18px}
+
+/* CTA band */
+.cta-band{background:linear-gradient(135deg,rgba(233,180,76,.14),rgba(79,195,247,.08)),var(--panel);border:1px solid var(--line);border-radius:18px;padding:44px 40px;display:flex;justify-content:space-between;align-items:center;gap:26px;flex-wrap:wrap}
+.cta-band h2{font-size:26px;margin-bottom:8px}
+.cta-band p{color:var(--mut)}
+
+/* footer */
+footer{border-top:1px solid var(--line);margin-top:50px;background:var(--bg2)}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:34px;padding:46px 0 30px}
+.foot-grid h4{font-size:13px;text-transform:uppercase;letter-spacing:1.4px;color:var(--faint);margin-bottom:16px}
+.foot-grid a{display:block;color:var(--mut);font-size:13.5px;padding:5px 0}
+.foot-grid a:hover{color:var(--gold)}
+.foot-bottom{border-top:1px solid var(--line);padding:18px 0;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--faint);font-size:12.5px}
+.risk{font-size:12px;color:var(--faint);line-height:1.6}
+
+/* ============ AUTH / FORMS ============ */
+.auth-wrap{max-width:460px;margin:48px auto;padding:0 20px}
+.panel-box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:30px}
+.tabs{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:5px;margin-bottom:24px}
+.tabs button{flex:1;background:none;border:none;color:var(--mut);padding:10px;border-radius:9px;font-weight:600;font-size:14px}
+.tabs button.on{background:var(--panel3);color:var(--txt)}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:7px;font-weight:500}
+.field input,.field select,.field textarea{width:100%;background:var(--bg2);border:1px solid var(--line2);border-radius:10px;color:var(--txt);padding:12px 14px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);outline:none}
+.field textarea{min-height:96px;resize:vertical}
+.otp-row{display:flex;gap:10px}
+.otp-row input{letter-spacing:8px;text-align:center;font-family:var(--font-m);font-size:18px}
+.hint{font-size:12.5px;color:var(--faint);margin-top:10px;line-height:1.6}
+.demo-otp{background:var(--gold-dim);border:1px dashed var(--gold);border-radius:12px;padding:14px 16px;margin:14px 0;font-size:13px;color:var(--gold)}
+.demo-otp b{font-family:var(--font-m);font-size:18px;letter-spacing:3px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.form-grid .full{grid-column:1/-1}
+
+/* ============ TABLES (admin) ============ */
+.tbl-wrap{overflow-x:auto;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13.5px}
+th,td{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}
+th{color:var(--faint);font-size:12px;text-transform:uppercase;letter-spacing:1px;font-weight:600;background:var(--bg2)}
+tr:last-child td{border-bottom:none}
+td .mono{font-size:12.5px}
+
+/* admin layout */
+.admin-shell{display:grid;grid-template-columns:220px 1fr;gap:24px;padding:28px 0}
+.admin-side{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:14px;align-self:start}
+.admin-side button{display:flex;align-items:center;gap:11px;width:100%;background:none;border:none;color:var(--mut);padding:11px 13px;border-radius:10px;font-size:14px;font-weight:500;text-align:left;margin-bottom:3px}
+.admin-side button.on{background:var(--gold-dim);color:var(--gold)}
+.admin-side button:hover{background:var(--panel2)}
+.admin-main{min-width:0}
+.admin-head{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.kpi b{font-family:var(--font-m);font-size:24px;display:block}
+.kpi span{font-size:12.5px;color:var(--mut)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px;align-items:center}
+.toolbar input,.toolbar select{background:var(--bg2);border:1px solid var(--line2);border-radius:10px;color:var(--txt);padding:10px 13px}
+
+/* modal */
+.modal-back{position:fixed;inset:0;background:rgba(4,7,10,.72);backdrop-filter:blur(4px);z-index:80;display:none;align-items:center;justify-content:center;padding:22px}
+.modal-back.open{display:flex}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;max-width:560px;width:100%;max-height:88vh;overflow:auto;padding:28px}
+.modal h3{margin-bottom:18px;font-size:19px}
+.modal-foot{display:flex;gap:11px;justify-content:flex-end;margin-top:22px}
+
+/* toast */
+#toasts{position:fixed;bottom:22px;right:22px;z-index:120;display:flex;flex-direction:column;gap:10px}
+.toast{background:var(--panel2);border:1px solid var(--line2);border-left:3px solid var(--bull);border-radius:12px;padding:13px 17px;font-size:13.5px;box-shadow:var(--shadow);max-width:360px;animation:tin .25s ease}
+.toast.warn{border-left-color:var(--gold)}
+.toast.err{border-left-color:var(--bear)}
+@keyframes tin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* misc */
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:20px;background:var(--panel3);color:var(--mut)}
+.badge.ok{background:var(--bull-dim);color:var(--bull)} .badge.no{background:var(--bear-dim);color:var(--bear)} .badge.wait{background:var(--gold-dim);color:var(--gold)}
+.lock-card{background:repeating-linear-gradient(45deg,var(--panel) 0 14px,var(--panel2) 14px 28px);border:1px dashed var(--line2);border-radius:var(--radius);padding:30px;text-align:center}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.empty{color:var(--faint);text-align:center;padding:40px 20px;font-size:14px}
+.divider{height:1px;background:var(--line);margin:22px 0}
+.lead-muted{color:var(--mut)}
+.tag-chip{font-family:var(--font-m);font-size:12px;padding:6px 13px;border-radius:20px;border:1px solid var(--line2);background:var(--panel2);color:var(--mut)}
+.tag-chip.on{background:var(--cy-dim);color:var(--cy);border-color:rgba(79,195,247,.4)}
+.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:22px}
+.profile-hero{display:flex;gap:22px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:24px;margin-bottom:22px;flex-wrap:wrap}
+.ktp-preview{max-height:170px;border-radius:10px;border:1px solid var(--line)}
+/* compare table */
+.cmp td.yes{color:var(--bull)} .cmp td.no{color:var(--faint)}
+
+/* responsive */
+@media(max-width:960px){
+  .hero-grid{grid-template-columns:1fr}
+  .feat-grid,.feed,.price-grid,.testi-grid{grid-template-columns:1fr 1fr}
+  .stats,.kpis{grid-template-columns:1fr 1fr}
+  .steps{grid-template-columns:1fr}
+  .admin-shell{grid-template-columns:1fr}
+  .foot-grid{grid-template-columns:1fr 1fr}
+  .nav-links{display:none}
+  .burger{display:flex}
+}
+@media(max-width:620px){
+  .feat-grid,.feed,.price-grid,.testi-grid,.form-grid{grid-template-columns:1fr}
+  .stats,.kpis{grid-template-columns:1fr 1fr}
+  .cta-band{padding:30px 24px}
+  .nav-cta .btn{padding:9px 13px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+<!-- ticker -->
+<div class="ticker" aria-label="Ringkasan harga pasar"><div class="ticker-track" id="tickerTrack"></div></div>
+
+<!-- header -->
+<header class="site-head">
+  <div class="wrap nav">
+    <a href="#/" class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131B24"/><path d="M7 21l5-6 4 3 6-8" stroke="#E9B44C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="10" r="2.4" fill="#2BD576"/></svg>
+      <span>FXVault Prime<small>Profit Disiplin, Risiko Terkendali</small></span>
+    </a>
+    <nav class="nav-links" id="navLinks"></nav>
+    <div class="nav-cta" id="navCta"></div>
+    <button class="burger" id="burgerBtn" aria-label="Buka menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  </div>
+  <div class="mobile-menu" id="mobileMenu"></div>
+</header>
+
+<main id="app" class="wrap"></main>
+<div class="modal-back" id="modalBack"><div class="modal" id="modalBox"></div></div>
+<div id="toasts"></div>
+
+<script>
+/* ==================================================================
+   FXVault Prime — platform analisa forex berbayar (prototype front-end)
+   Data disimpan di localStorage browser ini. OTP, pembayaran, dan
+   verifikasi KTP bersifat SIMULASI DEMO pada sisi klien.
+================================================================== */
+
+/* ---------- util ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const fmtIDR=n=>{const v=Number(n)||0;return 'Rp '+v.toLocaleString('id-ID')};
+const todayISO=()=>new Date().toISOString().slice(0,10);
+function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return 'h'+h}
+function toast(msg,type='ok'){const t=document.createElement('div');t.className='toast '+type;t.textContent=msg;$('#toasts').appendChild(t);setTimeout(()=>t.remove(),3600)}
+
+/* ---------- icon set (inline SVG) ---------- */
+const I={
+  chart:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 20h18M5 16l4-5 3 3 5-7"/></svg>',
+  shield:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 5-3.5 8-7 10-3.5-2-7-5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>',
+  signal:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 18V9M9 18V5M14 18v-8M19 18V7"/></svg>',
+  book:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 7h7M9 11h5"/></svg>',
+  users:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 20c.6-3.2 3-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9" r="2.4"/><path d="M15.5 15.2c2.3.3 4 1.8 4.5 4.3"/></svg>',
+  lock:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>',
+  card:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/></svg>',
+  phone:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 4h4l2 5-2.5 1.5a12 12 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+  mail:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>',
+  pin:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  check:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12.5l5 5L20 6.5"/></svg>',
+  x:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  plus:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>',
+  edit:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20l4-1L19.5 7.5a2.1 2.1 0 0 0-3-3L5 16l-1 4z"/></svg>',
+  trash:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/></svg>',
+  key:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l3 3M14 9l2 2"/></svg>',
+  home:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 11l8-7 8 7M6 10v10h12V10"/></svg>',
+  grid:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>',
+  star:'<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.7 5.8 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3.1 1.2-6.2L3 9.6l6.3-.8z"/></svg>',
+  logout:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="M10 17l5-5-5-5M15 12H3"/></svg>',
+  eye:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+  download:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>',
+  upload:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V5M7 10l5-5 5 5M5 20h14"/></svg>',
+  id:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="11" r="2.3"/><path d="M5.5 16c.5-1.6 1.7-2.4 3-2.4s2.5.8 3 2.4M14 9h5M14 12.5h5M14 16h3"/></svg>',
+  bell:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6z"/><path d="M10 19a2 2 0 0 0 4 0"/></svg>',
+  chart2:'<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20V4M4 20h16"/><path d="M8 16v-5M12 16V8M16 16v-8M20 16v-3"/></svg>'
+};
+
+/* ---------- penyimpanan (localStorage) ---------- */
+const DB_KEY='fxvault_db_v1', SESSION_KEY='fxvault_session_v1';
+
+function seedDB(){
+  return {
+    settings:{
+      brand:'FXVault Prime', tagline:'Layanan Analisa & Sinyal Trading Forex Profesional',
+      currency:'IDR', currencySymbol:'Rp ', wa:'6281234567890', email:'cs@fxvaultprime.id',
+      address:'Jakarta Selatan, Indonesia', ownerUser:'owner', ownerPassHash:hash('owner123'),
+      about:'Tim analis independen yang merangkum konfluensi teknikal, timeframe multi, dan manajemen risiko ke dalam rencana trading yang siap dipakai.',
+      winRate:'78,4%', members:'1.200+', signals:'3.400+', years:'6'
+    },
+    packages:[
+      {id:'p1',name:'Pemula Silver',cycle:'bulan',price:199000,featured:false,active:true,
+       features:['Sinyal 3x per hari (major pair)','Entry, Stop Loss, Take Profit jelas','Analisa harian ringkas','Akses grup edukasi dasar','Rasio risiko:imbal ditampilkan']},
+      {id:'p2',name:'Trader Pro Gold',cycle:'bulan',price:499000,featured:true,active:true,
+       features:['Semua fitur Pemula','Sinyal 5x per hari + emas XAUUSD','Analisa multi-timeframe lengkap','Manajemen risiko & plan mingguan','Rekaman video pembahasam market','Prioritas dukungan analis']},
+      {id:'p3',name:'VIP Platinum',cycle:'bulan',price:999000,featured:false,active:true,
+       features:['Semua fitur Pro Gold','Sinyal real-time sebelum entry','Session live 2x seminggu 1-on-1','Copy-trading signal push notifikasi','Review portofolio pribadi','Akses komunitas VIP tertutup']}
+    ],
+    analyses:[
+      {id:'a1',title:'EUR/USD — Rejection di resistance 1,0850, bias turun ke 1,0790',pair:'EURUSD',tf:'H4',dir:'SELL',entry:'1,0846',sl:'1,0878',tp:'1,0792',date:'2026-12-01',featured:true,status:'published',
+       body:'Harga menolak area resistance 1,0850 pada H4 dengan bearish engulfing, disertai penurunan momentum RSI ke 42. Trend D1 masih bearish setelah lower-high terakhir. Rencana: entry saat retrace ke 1,0846, stop loss di atas struktur swing 1,0878, target TP1 1,0810 dan TP2 1,0792. Risiko per posisi maksimal 1% equity.'},
+      {id:'a2',title:'XAU/USD (Emas) — Pullback sehat di area demand 2.620, peluang BUY',pair:'XAUUSD',tf:'H1',dir:'BUY',entry:'2.624,50',sl:'2.608,00',tp:'2.658,00',date:'2026-12-01',featured:true,status:'published',
+       body:'Emas terkonsolidasi di zona demand 2.618–2.626 setelah rally tiga hari. Pola hammer muncul di H1 dan volume pembeli naik pada penutupan. Konfluensi dengan EMA 50 H1. Entry 2.624,50, SL di bawah zona demand 2.608, TP1 2.642, TP2 2.658. Pastikan sesi London/New York untuk konfirmasi.'},
+      {id:'a3',title:'GBP/USD — Breakout H1 ke atas, pantau retest 1,2610 untuk BUY',pair:'GBPUSD',tf:'H1',dir:'BUY',entry:'1,2612',sl:'1,2578',tp:'1,2686',date:'2026-11-30',featured:false,status:'published',
+       body:'Kabel menembus range 1,2560–1,2605 pada sesi New York. Jika harga retest garis breakout 1,2610 dan mempertahankan higher-low, bias naik menuju 1,2686. Gagal retest (tutup di bawah 1,2585) membatalkan skenario.'},
+      {id:'a4',title:'USD/JPY — Uptrend H4, hold LONG pada area 149,20',pair:'USDJPY',tf:'H4',dir:'BUY',entry:'149,25',sl:'148,62',tp:'150,40',date:'2026-11-30',featured:false,status:'published',
+       body:'Momentum yen melemah terhadap dolar; harga menjaga struktur higher-high/higher-low di H4. Beli pada pullback ke EMA 20/struktur 149,20. SL 148,62, TP1 149,90 dan TP2 150,40. Waspadai rilis data inflasi AS.'},
+      {id:'a5',title:'BTC/USD — Konsolidasi range, tungcu arah breakdown sebelum entry',pair:'BTCUSD',tf:'H4',dir:'SELL',entry:'97.800',sl:'98.950',tp:'95.900',date:'2026-11-29',featured:false,status:'published',
+       body:'Kripto utama bergerak sideways dalam range sempit sejak 48 jam terakhir. Skenario sell bias jika menutup H4 di bawah 97.500 menuju 95.900. Namun konfirmasi wajib: jangan entry saat di tengah range. Menunggu breakout adalah bagian dari manajemen risiko.'},
+      {id:'a6',title:'NAS100 — Kenaikan lemah di resistance, siapkan skenario SELL scalping',pair:'NAS100',tf:'M15',dir:'SELL',entry:'20.310',sl:'20.372',tp:'20.185',date:'2026-11-29',featured:false,status:'draft',
+       body:'[DRAFT] Indeks teknologi menghadapi resistance trendline turun M15 dengan divergensi bearish RSI. Sinyal scalping dengan rasio RR 1:2.2. Finalisasi menuju sesi Eropa.'}
+    ],
+    users:[]
+  };
+}
+
+function loadDB(){try{const raw=localStorage.getItem(DB_KEY);if(raw){const d=JSON.parse(raw);if(d&&d.settings)return d}}catch(e){}const d=seedDB();saveDB(d);return d}
+function saveDB(d){localStorage.setItem(DB_KEY,JSON.stringify(d||DB))}
+let DB=loadDB();
+
+function loadSession(){try{return JSON.parse(localStorage.getItem(SESSION_KEY))||{}}catch(e){return {}}}
+function saveSession(s){localStorage.setItem(SESSION_KEY,JSON.stringify(s))}
+let SESSION=loadSession();
+
+/* ---------- pasar ringkas (ticker) ---------- */
+const MARKETS=[
+  {p:'EUR/USD',v:'1,0842',c:0.21,d:'up'},
+  {p:'GBP/USD',v:'1,2618',c:0.15,d:'up'},
+  {p:'XAU/USD',v:'2.631,40',c:0.62,d:'up'},
+  {p:'USD/JPY',v:'149,41',c:-0.18,d:'down'},
+  {p:'BTC/USD',v:'97.940',c:-0.44,d:'down'},
+  {p:'NAS100',v:'20.302',c:0.09,d:'up'},
+  {p:'USD/IDR',v:'16.382',c:0.05,d:'up'},
+  {p:'WTI OIL',v:'74,18',c:-0.31,d:'down'}
+];
+
+/* ================= AUTENTIKASI: DAFTAR / LOGIN EMAIL+HP + OTP + KYC =================
+   Catatan demo: OTP dibuat lokal dan ditampilkan di panel simulasi (tanpa SMS/email
+   sungguhan). Verifikasi KYC/KTP disetujui oleh owner lewat panel admin. */
+
+const ROLE=()=>SESSION.owner?'owner':(SESSION.userId?'member':'guest');
+const me=()=>SESSION.userId?DB.users.find(u=>u.id===SESSION.userId)||null:null;
+
+function findByContact(c){
+  c=(c||'').trim().toLowerCase();
+  if(!c)return null;
+  return DB.users.find(u=>(u.email||'').toLowerCase()===c||(u.phone||'')===c)||null;
+}
+function genOTP(){return String(Math.floor(100000+Math.random()*900000))}
+function maskEmail(e){const[a,b]=e.split('@');return a.slice(0,2)+'***@'+b}
+function maskPhone(p){return p.slice(0,4)+'****'+p.slice(-3)}
+
+/* --- kirim OTP saat daftar --- */
+function startRegister(name,email,phone){
+  email=email.trim().toLowerCase();phone=phone.trim().replace(/[^\d+]/g,'');
+  if(!name.trim())return{ok:false,msg:'Nama lengkap wajib diisi.'};
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))return{ok:false,msg:'Format email tidak valid.'};
+  if(!/^\+?\d{8,15}$/.test(phone))return{ok:false,msg:'Nomor HP tidak valid (8–15 digit, boleh diawali +).'};
+  if(DB.users.find(u=>u.email===email))return{ok:false,msg:'Email sudah terdaftar. Silakan masuk.'};
+  if(DB.users.find(u=>u.phone===phone))return{ok:false,msg:'Nomor HP sudah terdaftar. Silakan masuk.'};
+  const user={id:uid(),name:name.trim(),email,phone,otp:genOTP(),otpExp:Date.now()+10*60*1000,
+    kycStatus:'none',kyc:null,member:{active:false,planId:null,start:null,until:null}};
+  DB.users.push(user);saveDB();
+  SESSION.pendingUserId=user.id;saveSession(SESSION);
+  return{ok:true,user};
+}
+/* --- kirim OTP saat login (member) --- */
+function startLogin(contact){
+  contact=contact.trim().toLowerCase();
+  const u=findByContact(contact);
+  if(!u)return{ok:false,msg:'Akun tidak ditemukan. Periksa email/nomor HP atau daftar dulu.'};
+  u.otp=genOTP();u.otpExp=Date.now()+10*60*1000;saveDB();
+  SESSION.pendingUserId=u.id;saveSession(SESSION);
+  return{ok:true,user:u};
+}
+function verifyOTP(userId,code){
+  const u=DB.users.find(x=>x.id===userId);
+  if(!u)return{ok:false,msg:'Sesi tidak ditemukan, ulangi dari awal.'};
+  if(Date.now()>u.otpExp)return{ok:false,msg:'Kode OTP kedaluwarsa. Kirim ulang.'};
+  if(String(code).trim()!==u.otp)return{ok:false,msg:'Kode OTP salah. Coba lagi.'};
+  SESSION={userId:u.id,owner:false};saveSession(SESSION);
+  u.otp=null;saveDB();
+  return{ok:true,user:u};
+}
+function resendOTP(){
+  const u=DB.users.find(x=>x.id===SESSION.pendingUserId);
+  if(!u)return null;
+  u.otp=genOTP();u.otpExp=Date.now()+10*60*1000;saveDB();
+  return u;
+}
+/* --- login owner (hanya owner yang bisa unggah analisa & atur harga) --- */
+function ownerLogin(user,pass){
+  const s=DB.settings;
+  if(user.trim()===s.ownerUser && hash(pass)===s.ownerPassHash){
+    SESSION={owner:true,userId:null};saveSession(SESSION);
+    return{ok:true};
+  }
+  return{ok:false,msg:'Kredensial owner salah. (Demo default: owner / owner123)'}
+}
+function logout(){SESSION={};saveSession(SESSION);location.hash='#/';toast('Anda keluar dari akun.')}
+
+/* --- KYC / verifikasi data diri --- */
+function submitKYC(data){
+  const u=me();if(!u)return{ok:false,msg:'Masuk dulu.'};
+  if(!data.nik||!/^\d{16}$/.test(data.nik))return{ok:false,msg:'NIK harus 16 digit angka.'};
+  if(!data.fullName.trim())return{ok:false,msg:'Nama sesuai KTP wajib diisi.'};
+  if(!data.birth)return{ok:false,msg:'Tanggal lahir wajib diisi.'};
+  if(!data.address.trim())return{ok:false,msg:'Alamat wajib diisi.'};
+  if(!data.ktp)return{ok:false,msg:'Foto KTP wajib diunggah.'};
+  u.kyc={nik:data.nik,fullName:data.fullName.trim(),birth:data.birth,address:data.address.trim(),ktp:data.ktp};
+  u.kycStatus='pending';saveDB();
+  return{ok:true};
+}
+const canReadFull=u=>!!(u&&u.kycStatus==='approved'&&u.member&&u.member.active&&u.member.until&&Date.now()<new Date(u.member.until).getTime());
+const planActive=u=>!!(u&&u.member&&u.member.active&&u.member.until&&Date.now()<new Date(u.member.until).getTime());
+const kycLabel=s=>({none:['Belum diverifikasi','no'],pending:['Menunggu persetujuan owner','wait'],approved:['Terverifikasi','ok'],rejected:['Ditolak — perbaiki data','no']}[s]||['—','wait']);
+
+//__AUTH_LOGIC__END__
+/* ================= RENDER PUBLIK ================= */
+const num=s=>parseFloat(String(s).replace(/\./g,'').replace(',','.'))||0;
+function rr(entry,sl,tp){const e=num(entry),a=num(sl),t=num(tp);const risk=Math.abs(e-a),reward=Math.abs(t-e);return risk>0?(reward/risk).toFixed(1):'—'}
+
+function candles(seed,dir){
+  let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;
+  const rnd=()=>{h=(h*1103515245+12345)>>>0;return h/4294967296};
+  let y=60;const bars=[];const bias=dir==='BUY'?0.9:dir==='SELL'?-0.9:0;
+  for(let i=0;i<22;i++){const o=y;const delta=(rnd()-0.46+bias*0.18)*22;const c=Math.max(12,Math.min(118,y+delta));
+    const top=Math.min(o,c),hgt=Math.max(2,Math.abs(c-o));const up=c>=o;
+    bars.push({x:8+i*11.4,o,c,top,hgt,up});y=c;}
+  return bars;
+}
+function candleSVG(seed,dir){
+  const bars=candles(seed,dir);
+  const paths=bars.map(b=>{const cx=b.x+4;const col=b.up?'#2BD576':'#F2564F';
+    const wickY=Math.min(b.o,b.c),wickH=Math.abs(b.c-b.o)||2;
+    return `<line x1="${cx}" y1="${b.top-3}" x2="${cx}" y2="${b.top+b.hgt+3}" stroke="${col}" stroke-width="1"/>`+
+    `<rect x="${b.x}" y="${b.top}" width="8" height="${b.hgt}" fill="${col}" rx="1"/>`;}).join('');
+  return `<svg viewBox="0 0 260 126" preserveAspectRatio="none" aria-hidden="true">${paths}
+  <path d="M8 78 L40 70 L72 74 L104 58 L136 62 L168 44 L200 48 L236 34" fill="none" stroke="#E9B44C" stroke-width="1.4" opacity=".75"/></svg>`;
+}
+
+function accessState(){
+  const u=me();
+  if(!u)return'guest';
+  if(u.kycStatus==='rejected')return'rejected';
+  if(u.kycStatus!=='approved')return u.kycStatus==='pending'?'pending':'noKyc';
+  if(!planActive(u))return'expired';
+  return'full';
+}
+
+function lockGateHTML(kind){
+  if(kind==='guest')return `<div class="lock-note">${I.lock} Konten penuh khusus member terverifikasi</div>
+  <div style="display:flex;gap:9px;margin-top:12px">
+    <a class="btn btn-gold btn-sm" href="#/masuk">Daftar / Masuk</a>
+    <a class="btn btn-ghost btn-sm" href="#/layanan">Lihat Paket</a></div>`;
+  if(kind==='noKyc')return `<div class="lock-note">${I.id} Lengkapi verifikasi data diri dulu</div>
+  <a class="btn btn-cy btn-sm btn-block" style="margin-top:12px" href="#/verifikasi">Verifikasi Data Sekarang</a>`;
+  if(kind==='pending')return `<div class="lock-note">${I.bell} Data menunggu persetujuan owner</div>
+  <a class="btn btn-ghost btn-sm btn-block" style="margin-top:12px" href="#/verifikasi">Status Pengajuan</a>`;
+  if(kind==='rejected')return `<div class="lock-note">${I.x} Data ditolak — perbarui pengajuan</div>
+  <a class="btn btn-bear btn-sm btn-block" style="margin-top:12px" href="#/verifikasi">Ajukan Ulang</a>`;
+  return `<div class="lock-note">${I.card} Keanggotaan aktif dibutuhkan</div>
+  <a class="btn btn-gold btn-sm btn-block" style="margin-top:12px" href="#/layanan">Perpanjang / Pilih Paket</a>`;
+}
+
+function navHTML(){
+  const u=me();const role=ROLE();
+  const links=[['#/','Beranda'],['#/layanan','Layanan & Harga'],['#/analisa','Analisa & Sinyal'],['#/tentang','Tentang'],['#/kontak','Kontak']];
+  const active=location.hash.replace('#','')||'/';
+  let nav=links.map(([h,t])=>`<a href="${h}" class="${(h==='/'?(active==='/'||active===''):active.startsWith(h.replace('#','')))?'active':''}">${t}</a>`).join('');
+  let cta='';
+  if(role==='owner')cta=`<a class="btn btn-gold btn-sm" href="#/admin">${I.grid} Panel Owner</a><button class="btn btn-ghost btn-sm" onclick="logout()">Keluar</button>`;
+  else if(role==='member')cta=`<a class="btn btn-cy btn-sm" href="#/akun">${I.users} Dashboard Saya</a><button class="btn btn-ghost btn-sm" onclick="logout()">Keluar</button>`;
+  else cta=`<a class="btn btn-ghost btn-sm" href="#/masuk">Masuk</a><a class="btn btn-gold btn-sm" href="#/layanan">Mulai Berlangganan</a>`;
+  return{nav,cta};
+}
+function renderNav(){
+  const{nav,cta}=navHTML();
+  $('#navLinks').innerHTML=nav;$('#navCta').innerHTML=cta;
+  const mm=$('#mobileMenu');
+  mm.innerHTML=nav+`<div style="padding:10px 12px 4px">${cta}</div>`;
+  mm.classList.remove('open');
+}
+function tickerHTML(){
+  const items=MARKETS.map(m=>`<span class="tk"><b>${m.p}</b><span>${m.v}</span><span class="${m.d==='up'?'up':'down'}">${m.d==='up'?'▲':'▼'} ${m.c.toFixed(2)}%</span></span>`).join('');
+  $('#tickerTrack').innerHTML=items+items;
+}
+
+/* ---------- modal ---------- */
+function openModal(html){$('#modalBox').innerHTML=html;$('#modalBack').classList.add('open')}
+function closeModal(){$('#modalBack').classList.remove('open')}
+$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack')closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+/* ================= VIEW: BERANDA ================= */
+function viewHome(){
+  const s=DB.settings;
+  const latest=DB.analyses.filter(a=>a.status==='published').slice(0,3);
+  const plans=DB.packages.filter(p=>p.active);
+  return `
+  <section class="hero"><div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Pasar forex sedang aktif — layanan sinyal profesional</span>
+      <h1>Analisa Trading Forex yang <span class="g">Jelas, Terukur,</span> dan Siap Dieksekusi</h1>
+      <p class="lead">Setiap sinyal dilengkapi arah entry, Stop Loss, Take Profit, dan rasio risiko. Dirancang untuk trader disiplin yang ingin keputusan lebih cepat dan emosi lebih terkendali.</p>
+      <div class="hero-actions">
+        <a class="btn btn-gold btn-lg" href="#/layanan">${I.card} Lihat Paket Langganan</a>
+        <a class="btn btn-ghost btn-lg" href="#/analisa">${I.chart} Lihat Contoh Analisa</a>
+      </div>
+      <div class="hero-points">
+        <span class="hp">${I.shield} Risiko dibatasi tiap posisi</span>
+        <span class="hp">${I.signal} Update tiap sesi market</span>
+        <span class="hp">${I.book} Edukasi & review mingguan</span>
+      </div>
+    </div>
+    <div class="term">
+      <div class="term-bar"><i style="background:#F2564F"></i><i style="background:#E9B44C"></i><i style="background:#2BD576"></i><span>FXVault Terminal · Live Briefing</span></div>
+      <div class="term-body">
+        ${MARKETS.slice(0,5).map(m=>`<div class="term-row"><span class="pair">${m.p}</span><span class="px">${m.v}</span><span class="pill ${m.d==='up'?'buy':'sell'}">${m.d==='up'?'BUY bias':'SELL bias'}</span></div>`).join('')}
+        <div class="term-row"><span class="pair">Signal hari ini</span><span class="px mono">3 aktif</span><span class="pill gold">Pro Gold</span></div>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="wrap"><div class="stats">
+    <div class="stat"><b>${s.winRate}</b><span>Win-rate historis sinyal</span></div>
+    <div class="stat"><b>${s.members}</b><span>Member aktif terlayani</span></div>
+    <div class="stat"><b>${s.signals}</b><span>Analisa terpublikasi</span></div>
+    <div class="stat"><b>${s.years} Th</b><span>Pengalaman tim analis</span></div>
+  </div></section>
+
+  <section class="block wrap"><div class="sec-head center"><span class="sec-tag">Keunggulan</span><h2>Yang Member Dapatkan</h2><p>Bukan sekadar angka harga di chart — ini proses kerja analisa yang konsisten.</p></div>
+    <div class="feat-grid">
+      ${[
+        [I.signal,'Sinyal Spesifik','Arah BUY/SELL, level entry, Stop Loss, dan Take Profit ditulis eksplisit untuk tiap peluang.'],
+        [I.chart,'Analisa Multi-Timeframe','Konfluensi dari D1, H4, dan H1 sebelum sebuah sinyal dipublikasikan ke member.'],
+        [I.shield,'Manajemen Risiko','Rasio risiko:imbal (RR) dan batas risiko per posisi disertakan agar akun tidak cepat terdampar.'],
+        [I.book,'Edukasi Rutin','Materi pembacaan trend, support-resistance, dan psikologi trading untuk pemula sampai lanjutan.'],
+        [I.bell,'Notifikasi Sinyal','Sinyal baru diumumkan di halaman member dan kanal grup (sesuai paket berlangganan).'],
+        [I.users,'Komunitas & Dukungan','Diskusi bersama member dan arahan analis pada sesi tanya jawab mingguan.']
+      ].map(([ic,t,d])=>`<div class="feat"><div class="ic">${ic}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}
+    </div>
+  </section>
+
+  <section class="block wrap"><div class="sec-head"><span class="sec-tag">Alur Kerja</span><h2>Cara Member Mulai</h2></div>
+    <div class="steps">
+      <div class="step"><span class="n">01</span><h3>Daftar & Verifikasi Data Diri</h3><p>Buat akun dengan email dan nomor HP, masukkan kode OTP, lalu lengkapi data KTP agar akun terverifikasi.</p></div>
+      <div class="step"><span class="n">02</span><h3>Pilih Paket Langganan</h3><p>Tentukan paket sesuai modal dan gaya trading. Harga dapat berubah oleh owner kapan saja; harga aktif mengikuti halaman.</p></div>
+      <div class="step"><span class="n">03</span><h3>Terima & Eksekusi Sinyal</h3><p>Buka analisa lengkap: chart, level, rasio RR, dan catatan fundamental. Eksekusi dengan disiplin dan stop loss.</p></div>
+    </div>
+  </section>
+
+  <section class="block wrap"><div class="sec-head" style="display:flex;justify-content:space-between;align-items:flex-end;max-width:none;flex-wrap:wrap;gap:14px">
+    <div><span class="sec-tag">Sinyal Terbaru</span><h2>Cuplikan Analisa Member</h2><p>Kartu di bawah memperlihatkan level penting; isi lengkap terbuka untuk member terverifikasi.</p></div>
+    <a class="btn btn-ghost btn-sm" href="#/analisa">Semua Analisa ${I.eye}</a>
+  </div>
+  <div class="feed">${latest.map(a=>signalCard(a)).join('')}</div></section>
+
+  <section class="block wrap"><div class="sec-head center"><span class="sec-tag">Paket Berlangganan</span><h2>Harga yang Fleksibel, Dikelola Owner</h2><p>Owner dapat mengubah harga, benefit, dan status paket langsung dari panel pengelola.</p></div>
+  <div class="price-grid">${plans.map(p=>planCard(p,true)).join('')}</div></section>
+
+  <section class="block wrap"><div class="sec-head center"><span class="sec-tag">Testimoni</span><h2>Kata Member</h2></div>
+  <div class="testi-grid">
+    ${[['AR','Andi R.','Member Pro Gold','Sinyalnya lengkap sampai SL dan TP, jadi tidak perlu tebak-tebakan lagi. Disiplin risk management-nya yang paling membantu.'],
+       ['SW','Siti W.','Member Platinum','Sesi live-nya menjelaskan alasan di balik entry, bukan cuma menyuruh buy/sell. Cocok buat yang ingin paham, bukan sekadar copy.'],
+       ['DP','Dimas P.','Member Silver','Sebagai pemula, grup edukasinya sangat terbantu. Bahasa analisanya bisa dimengerti tanpa menghilangkan ketepatan level.']
+    ].map(([ini,n,r,q])=>`<div class="testi"><div class="stars">★★★★★</div><p>“${q}”</p><div class="who"><div class="avatar">${ini}</div><div><b>${n}</b><span>${r}</span></div></div></div>`).join('')}
+  </div></section>
+
+  <section class="block wrap"><div class="sec-head center"><span class="sec-tag">FAQ</span><h2>Pertanyaan yang Sering Ditanyakan</h2></div>
+  <div class="faq">
+    ${[
+      ['Bagaimana cara menerima sinyal setelah berlangganan?','Setelah akun terverifikasi dan paket aktif, seluruh analisa lengkap terbuka di menu Analisa. Member paket lebih tinggi juga mendapat notifikasi dan sesi live sesuai benefit paket.'],
+      ['Apakah hasil trading dijamin profit?','Tidak ada jaminan profit di pasar forex. Semua sinyal adalah analisa berbasis konfluensi dengan batas risiko; keputusan dan eksekusi tetap di tangan trader. Selalu gunakan stop loss.'],
+      ['Mengapa harus verifikasi KTP / data diri?','Verifikasi member dilakukan agar layanan hanya diakses oleh pengguna terdaftar yang sah, melindungi sinyal berbayar dari penyebaran ulang, dan mendukung kepatuhan layanan berlangganan.'],
+      ['Siapa yang mengunggah analisa dan mengatur harga?','Hanya owner (pemilik layanan) yang masuk ke panel owner untuk menerbitkan analisa serta mengubah harga paket, benefit, dan status paket. Member tidak dapat mengunggah analisa.'],
+      ['Apakah bisa berhenti berlangganan?','Langganan berjalan per periode paket dan dapat diperpanjang atau tidak diperpanjang. Panel member menampilkan masa aktif keanggotaan secara transparan.']
+    ].map(([q,a],i)=>`<div class="faq-item"><button class="faq-q" onclick="toggleFaq(${i})">${q}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg></button><div class="faq-a"><div>${a}</div></div></div>`).join('')}
+  </div></section>
+
+  <section class="block wrap"><div class="cta-band">
+    <div><h2>Siap Eksekusi Peluang dengan Rencana yang Jelas?</h2><p>Daftar, verifikasi data diri, dan pilih paket yang sesuai modal trading Anda.</p></div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn btn-gold btn-lg" href="#/masuk">Daftar Sekarang</a><a class="btn btn-ghost btn-lg" href="#/kontak">Tanya Admin</a></div>
+  </div></section>`;
+}
+function toggleFaq(i){const items=document.querySelectorAll('.faq-item');items.forEach((el,j)=>{const a=el.querySelector('.faq-a');if(j===i){const open=el.classList.toggle('open');a.style.maxHeight=open?a.scrollHeight+'px':'0'}else{el.classList.remove('open');a.style.maxHeight='0'}})}
+
+/* ---------- kartu sinyal ---------- */
+function signalCard(a,{compact=false}={}){
+  const kind=accessState();const full=kind==='full';
+  const preview=full?a.body:esc(a.body.slice(0,110))+'…';
+  return `<article class="signal">
+    <div class="chart">${a.img?`<img src="${a.img}" alt="Chart analisa" style="width:100%;height:100%;object-fit:cover">`:candleSVG(a.id+a.pair,a.dir)}</div>
+    <div class="body">
+      <div class="meta"><span class="pill ${a.dir==='BUY'?'buy':'sell'}">${a.dir}</span><span class="pill mut mono">${a.pair}</span><span class="pill cy mono">TF ${a.tf}</span><span class="pill mut">${a.date}</span></div>
+      <h3>${esc(a.title)}</h3>
+      <div class="levels">
+        <div><small>Entry</small><span class="l-entry">${esc(a.entry)}</span></div>
+        <div><small>Stop Loss</small><span class="l-sl">${esc(a.sl)}</span></div>
+        <div><small>Take Profit</small><span class="l-tp">${esc(a.tp)}</span></div>
+      </div>
+      <p style="color:var(--mut);font-size:13px">${preview}</p>
+      ${full?`<button class="btn btn-ghost btn-sm" onclick="detailSignal('${a.id}')">${I.eye} Buka Analisa Lengkap</button>`:lockGateHTML(kind)}
+    </div>
+  </article>`;
+}
+function detailSignal(id){
+  const a=DB.analyses.find(x=>x.id===id);if(!a)return;
+  openModal(`<h3>${esc(a.title)}</h3>
+  <div class="meta" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px">
+    <span class="pill ${a.dir==='BUY'?'buy':'sell'}">${a.dir}</span><span class="pill mut mono">${a.pair}</span><span class="pill cy mono">Timeframe ${a.tf}</span><span class="pill mut">${a.date}</span></div>
+  <div style="height:160px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:16px">${candleSVG(a.id+a.pair,a.dir)}</div>
+  <div class="levels" style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+    ${[['Entry',a.entry,'l-entry'],['Stop Loss',a.sl,'l-sl'],['Take Profit',a.tp,'l-tp'],['Risiko:Imbal','1 : '+rr(a.entry,a.sl,a.tp),'l-tp']].map(([l,v,c])=>`<div style="background:var(--bg2);border-radius:10px;padding:11px"><small style="display:block;color:var(--faint);font-size:11px">${l}</small><span class="mono ${c}" style="font-size:14px">${esc(v)}</span></div>`).join('')}
+  </div>
+  <p style="color:var(--txt);font-size:14.5px;line-height:1.7">${esc(a.body)}</p>
+  <p class="hint">Disclaimer: analisa ini edukasi dan referensi. Pasar forex berisiko tinggi; gunakan stop loss dan kelola modal dengan bijak.</p>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Tutup</button></div>`);
+}
+
+/* ---------- paket ---------- */
+function planCard(p,preview=false){
+  const checked=p.features.map(f=>`<li>${I.check}${esc(f)}</li>`).join('');
+  return `<div class="plan ${p.featured?'featured':''}">
+    ${p.featured?`<span class="badge-top badge gold">${I.star} Paling Populer</span>`:''}
+    <h3>${esc(p.name)}</h3><div class="pname">untuk ${p.cycle==='bulan'?'trader bulanan':p.cycle}</div>
+    <div class="price">${fmtIDR(p.price)}<small> /${esc(p.cycle)}</small></div>
+    <ul>${checked}</ul>
+    <div style="margin-top:auto">
+      ${preview?`<button class="btn ${p.featured?'btn-gold':'btn-ghost'} btn-block" onclick="openCheckout('${p.id}')">Pilih Paket Ini</button>`
+      :`<button class="btn ${p.featured?'btn-gold':'btn-ghost'} btn-block" onclick="openCheckout('${p.id}')">${I.card} Berlangganan</button>`}
+    </div></div>`;
+}
+function openCheckout(pid){
+  const p=DB.packages.find(x=>x.id===pid);if(!p)return;
+  const u=me();const role=ROLE();
+  if(role==='guest'){openModal(`<h3>${I.lock} Sesi Diperlukan</h3><p class="lead-muted">Anda perlu masuk atau mendaftar sebelum memilih paket.</p>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Batal</button><a class="btn btn-gold" href="#/masuk" onclick="closeModal()">Daftar / Masuk</a></div>`);return;}
+  if(u.kycStatus!=='approved'){openModal(`<h3>${I.id} Verifikasi Data Diri Belum Selesai</h3>
+    <p class="lead-muted">Lengkapi dan setujui verifikasi data diri sebelum paket dapat diaktifkan.</p>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Batal</button><a class="btn btn-cy" href="#/verifikasi" onclick="closeModal()">Ke Halaman Verifikasi</a></div>`);return;}
+  const invoice='INV-'+Date.now().toString().slice(-8);
+  openModal(`<h3>Konfirmasi Paket</h3>
+    <div class="panel-box" style="background:var(--bg2)">
+      <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Paket</span><b>${esc(p.name)}</b></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Periode</span><span class="mono">30 hari</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Nomor Invoice</span><span class="mono">${invoice}</span></div>
+      <div class="divider"></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0;font-size:18px"><span>Total</span><b class="mono" style="color:var(--gold)">${fmtIDR(p.price)}</b></div>
+    </div>
+    <p class="hint">Mode demo: tombol pembayaran hanya mensimulasikan aktivasi paket di perangkat ini. Pada penerapan nyata perlu gateway pembayaran (mis. Payment Link / QRIS) dan backend yang mengelola tagihan.</p>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+    <button class="btn btn-gold" onclick="simulatePay('${p.id}')">${I.card} Bayar & Aktivasi (Simulasi)</button></div>`);
+}
+function simulatePay(pid){
+  const u=me();if(!u)return;
+  const p=DB.packages.find(x=>x.id===pid);
+  const until=new Date(Date.now()+30*24*3600*1000).toISOString();
+  u.member={active:true,planId:pid,start:new Date().toISOString(),until};
+  saveDB();closeModal();toast(`Paket ${p.name} aktif hingga ${new Date(until).toLocaleDateString('id-ID')}.`);
+  location.hash='#/akun';
+}
+
+/* ================= VIEW: LAYANAN ================= */
+function viewLayanan(){
+  const plans=DB.packages.filter(p=>p.active);
+  const rows=[
+    ['Sinyal BUY/SELL dengan level Entry/SL/TP',1,1,1],
+    ['Analisa multi-timeframe',0,1,1],
+    ['Video rekaman pembahasan market',0,1,1],
+    ['Sinyal real-time sebelum entry',0,0,1],
+    ['Session live 1-on-1 dengan analis',0,0,1],
+    ['Review portofolio pribadi',0,0,1],
+    ['Dukungan prioritas analis',0,1,1]
+  ];
+  return `<section class="block wrap">
+  <div class="sec-head center"><span class="sec-tag">Layanan & Harga</span><h2>Pilih Paket Sesuai Gaya Trading Anda</h2>
+  <p>Harga dan benefit dikelola oleh owner melalui panel pengelola dan tampil langsung di halaman ini.</p></div>
+  <div class="price-grid">${plans.map(p=>planCard(p)).join('')}</div>
+
+  <div class="block" style="padding-top:44px"><div class="sec-head"><span class="sec-tag">Perbandingan</span><h2>Perbandingan Fitur Antar Paket</h2></div>
+  <div class="tbl-wrap"><table><colgroup><col style="width:46%"><col style="width:18%"><col style="width:18%"><col style="width:18%"></colgroup>
+  <thead><tr><th>Fitur</th>${plans.map(p=>`<th>${esc(p.name)}</th>`).join('')}</tr></thead>
+  <tbody>${rows.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td class="${v?'yes':'no'}">${v?I.check:'—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>
+
+  <div class="block" style="padding-top:20px"><div class="sec-head center"><h2>Butuh Rekomendasi Paket?</h2></div>
+  <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+    <a class="btn btn-cy" href="#/kontak">${I.phone} Hubungi Admin</a>
+    <a class="btn btn-ghost" href="#/analisa">${I.chart} Lihat Contoh Sinyal</a></div></div>
+  </section>`;
+}
+
+/* ================= VIEW: ANALISA ================= */
+let afilter='all', asearch='';
+function viewAnalisa(){
+  let list=DB.analyses.filter(a=>a.status==='published');
+  if(afilter!=='all')list=list.filter(a=>a.dir===afilter||a.pair===afilter);
+  if(asearch)list=list.filter(a=>(a.title+a.pair+a.tf).toLowerCase().includes(asearch.toLowerCase()));
+  const pairs=[...new Set(DB.analyses.filter(a=>a.status==='published').map(a=>a.pair))];
+  const chips=[['all','Semua'],['BUY','BUY'],['SELL','SELL'],...pairs.map(p=>[p,p])];
+  return `<section class="block wrap">
+  <div class="sec-head"><span class="sec-tag">Analisa & Sinyal</span><h2>Papan Analisa Member</h2>
+  <p>Gunakan filter berdasarkan arah atau pair. Analisa lengkap hanya untuk member terverifikasi dengan paket aktif.</p></div>
+  <div class="toolbar">
+    <input placeholder="Cari judul / pair / timeframe…" oninput="asearch=this.value;renderRoute()" style="flex:1;min-width:220px" value="${esc(asearch)}">
+  </div>
+  <div class="chips">${chips.map(([v,l])=>`<button class="tag-chip ${afilter===v?'on':''}" onclick="afilter='${v}';renderRoute()">${l}</button>`).join('')}</div>
+  ${list.length?`<div class="feed">${list.map(a=>signalCard(a)).join('')}</div>`:'<div class="empty">Belum ada analisa pada filter ini. Owner akan mempublikasikan sinyal baru.</div>'}
+  <section class="block" style="padding-top:34px"><div class="lock-card">
+    <h3 style="margin-bottom:10px">${I.lock} Konten Premium Terkunci</h3>
+    <p class="lead-muted" style="max-width:560px;margin:0 auto 18px">Setelah mendaftar, memverifikasi data diri, dan berlangganan, seluruh entry, SL, TP, dan catatan analisis terbuka penuh.</p>
+    <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap"><a class="btn btn-gold" href="#/masuk">Daftar / Masuk</a><a class="btn btn-ghost" href="#/layanan">Lihat Harga Paket</a></div>
+  </div></section>
+  </section>`;
+}
+
+/* ================= VIEW: TENTANG ================= */
+function viewTentang(){
+  return `<section class="block wrap">
+  <div class="sec-head"><span class="sec-tag">Tentang Kami</span><h2>Misi: Trading Berbasis Proses, Bukan Modal Tebakan</h2></div>
+  <div class="two-col" style="margin-bottom:26px">
+    <div class="feat"><h3 style="margin-bottom:10px">Siapa Kami</h3><p>${esc(DB.settings.about)}</p></div>
+    <div class="feat"><h3 style="margin-bottom:10px">Prinsip Kerja</h3><p style="margin-bottom:10px">1. Konfluensi teknikal & struktur harga</p><p style="margin-bottom:10px">2. Konteks sesi dan jadwal rilis ekonomi</p><p>3. Eksekusi dengan batas risiko tertulis</p></div>
+  </div>
+  <div class="feat-grid" style="margin-bottom:30px">
+    ${[
+      [I.chart,'Analisa Objektif','Keputusan berdasarkan struktur dan indikator, bukan opini pasar yang ramai di media sosial.'],
+      [I.shield,'Disiplin Risiko','Setiap sinyal memuat Stop Loss dan batas persentase risiko per posisi.'],
+      [I.book,'Pendidikan Berkelanjutan','Member tidak hanya menerima sinyal, tapi memahami alasan di baliknya.']
+    ].map(([ic,t,d])=>`<div class="feat"><div class="ic">${ic}</div><h3>${t}</h3><p>${d}</p></div>`).join('')}
+  </div>
+  <div class="feat" style="border-color:rgba(242,86,79,.4)"><h3 style="color:var(--bear);margin-bottom:10px">${I.shield} Disclaimer Risiko</h3>
+  <p>Trading forex, emas, indeks, dan mata uang kripto memiliki risiko kerugian yang tinggi. Analisa di layanan ini adalah referensi edukatif, bukan nasihat investasi yang mengikat. Tidak ada jaminan keuntungan; pastikan Anda memahami instrumen yang diperdagangkan, gunakan modal yang siap risiko, dan selalu terapkan stop loss.</p></div>
+  </section>`;
+}
+
+/* ================= VIEW: KONTAK ================= */
+function viewKontak(){
+  const s=DB.settings;
+  return `<section class="block wrap" style="max-width:860px">
+  <div class="sec-head"><span class="sec-tag">Kontak</span><h2>Hubungi Tim Kami</h2><p>Pertanyaan seputar paket, aktivasi, atau bantuan teknis akun.</p></div>
+  <div class="two-col" style="margin-bottom:26px">
+    <a class="feat" href="https://wa.me/${s.wa.replace(/\D/g,'')}" target="_blank" rel="noopener" style="display:block"><div class="ic">${I.phone}</div><h3>WhatsApp Admin</h3><p class="mono" style="margin-top:6px">+${s.wa}</p></a>
+    <a class="feat" href="mailto:${s.email}" style="display:block"><div class="ic">${I.mail}</div><h3>Email</h3><p class="mono" style="margin-top:6px">${s.email}</p></a>
+    <div class="feat"><div class="ic">${I.pin}</div><h3>Alamat</h3><p>${esc(s.address)}</p></div>
+    <div class="feat"><div class="ic">${I.bell}</div><h3>Jam Respons</h3><p>Senin–Jumat 09.00–18.00 WIB. Respons cepat pada sesi London–New York.</p></div>
+  </div>
+  <div class="panel-box"><h3 style="margin-bottom:18px">Formulir Pesan (Demo)</h3>
+    <div class="form-grid">
+      <div class="field"><label>Nama</label><input id="ctName" placeholder="Nama Anda"></div>
+      <div class="field"><label>Email / No HP</label><input id="ctContact" placeholder="contoh@email.com atau 08xx"></div>
+      <div class="field full"><label>Pesan</label><textarea id="ctMsg" placeholder="Tulis pertanyaan atau kebutuhan paket…"></textarea></div>
+    </div>
+    <button class="btn btn-gold" onclick="sendContact()">${I.mail} Kirim Pesan</button>
+  </div></section>`;
+}
+function sendContact(){
+  const n=$('#ctName').value.trim();
+  if(!n){toast('Isi nama dulu.','err');return}
+  toast('Pesan terkirim (demo). Admin akan membalas melalui kontak Anda.');
+  ['#ctName','#ctContact','#ctMsg'].forEach(s=>{const e=$(s);if(e)e.value=''});
+}
+
+/* ================= FOOTER ================= */
+function footerHTML(){
+  const s=DB.settings;
+  return `<footer><div class="wrap">
+  <div class="foot-grid">
+    <div>
+      <div class="brand" style="margin-bottom:14px">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#131B24"/><path d="M7 21l5-6 4 3 6-8" stroke="#E9B44C" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="10" r="2.4" fill="#2BD576"/></svg>
+        <span>${esc(s.brand)}<small>${esc(s.tagline)}</small></span></div>
+      <p class="risk">Layanan analisa edukatif. Forex dan derivatif berisiko tinggi; sinyal bukan jaminan profit. Kelola risiko Anda secara mandiri.</p>
+    </div>
+    <div><h4>Navigasi</h4><a href="#/">Beranda</a><a href="#/layanan">Layanan & Harga</a><a href="#/analisa">Analisa</a><a href="#/tentang">Tentang</a><a href="#/kontak">Kontak</a></div>
+    <div><h4>Akun</h4><a href="#/masuk">Daftar / Masuk</a><a href="#/verifikasi">Verifikasi Data Diri</a><a href="#/akun">Dashboard Member</a><a href="#/admin">Area Owner</a></div>
+    <div><h4>Kontak</h4><a href="https://wa.me/${s.wa.replace(/\D/g,'')}" target="_blank" rel="noopener">WhatsApp: +${s.wa}</a><a href="mailto:${s.email}">${s.email}</a><a>${esc(s.address)}</a></div>
+  </div>
+  <div class="foot-bottom"><span>© ${new Date().getFullYear()} ${esc(s.brand)}. Seluruh hak cipta dilindungi.</span><span>Prototype front-end demo · OTP, pembayaran, dan KYC disimulasikan lokal</span></div>
+  </div></footer>`;
+}
+
+//__PUBLIC_RENDER__END__
+/* ================= VIEW: MASUK / DAFTAR (OTP) ================= */
+let authMode='register', authStage='form'; // form | otp
+function viewMasuk(){
+  const pend=DB.users.find(u=>u.id===SESSION.pendingUserId);
+  if(authStage==='otp'&&pend&&pend.otp){
+    const contact=pend.email.includes('@')?maskEmail(pend.email):maskPhone(pend.phone);
+    return `<section class="auth-wrap"><div class="panel-box">
+      <h3 style="margin-bottom:8px">Verifikasi Kode OTP</h3>
+      <p class="lead-muted" style="font-size:14px;margin-bottom:18px">Kode 6 digit dikirim ke <b>${esc(contact)}</b> pada mode demo. Sesi berlaku 10 menit.</p>
+      <div class="demo-otp">Mode demo (tanpa SMS/email sungguhan) — kode OTP saat ini: <b>${pend.otp}</b></div>
+      <div class="field"><label>Kode OTP</label>
+        <div class="otp-row"><input id="otpCode" maxlength="6" inputmode="numeric" placeholder="••••••" onkeydown="if(event.key==='Enter')doVerifyOTP()"></div></div>
+      <button class="btn btn-gold btn-block" onclick="doVerifyOTP()">Verifikasi Kode</button>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px;flex-wrap:wrap;gap:10px">
+        <button class="btn btn-ghost btn-sm" onclick="authStage='form';renderRoute()">Kembali</button>
+        <button class="btn btn-ghost btn-sm" onclick="doResendOTP()">${I.bell} Kirim Ulang OTP</button>
+      </div>
+    </div></section>`;
+  }
+  authStage='form';
+  return `<section class="auth-wrap">
+  <div class="panel-box">
+    <span class="sec-tag" style="margin-bottom:10px;display:block">Akses Member</span>
+    <h3 style="margin-bottom:18px">Daftar atau Masuk</h3>
+    <div class="tabs">
+      <button class="${authMode==='register'?'on':''}" onclick="authMode='register';renderRoute()">Daftar Baru</button>
+      <button class="${authMode==='login'?'on':''}" onclick="authMode='login';renderRoute()">Masuk</button>
+    </div>
+    ${authMode==='register'?`
+    <div class="field"><label>Nama Lengkap</label><input id="rgName" placeholder="Sesuai identitas"></div>
+    <div class="field"><label>Email</label><input id="rgEmail" type="email" placeholder="nama@email.com"></div>
+    <div class="field"><label>Nomor HP (untuk OTP)</label><input id="rgPhone" placeholder="08xx atau +62xx"></div>
+    <button class="btn btn-gold btn-block" onclick="doRegister()">${I.lock} Kirim Kode OTP</button>
+    <p class="hint">Dengan mendaftar Anda setuju data diproses untuk verifikasi member. OTP pada situs ini berjalan simulasi di perangkat Anda.</p>
+    `:`
+    <div class="field"><label>Email atau Nomor HP Terdaftar</label><input id="lgContact" placeholder="nama@email.com / 08xx"></div>
+    <button class="btn btn-gold btn-block" onclick="doLogin()">${I.key} Kirim Kode OTP Masuk</button>
+    <p class="hint">Tidak punya akun? Pilih tab <b>Daftar Baru</b> di atas.</p>`}
+    <div class="divider"></div>
+    <button class="btn btn-ghost btn-block" onclick="authMode='owner';renderRoute()">${I.grid} Masuk sebagai Owner (Pemilik Layanan)</button>
+  </div></section>`;
+}
+function doRegister(){
+  const r=startRegister($('#rgName').value,$('#rgEmail').value,$('#rgPhone').value);
+  if(!r.ok){toast(r.msg,'err');return}
+  authStage='otp';renderRoute();toast('Kode OTP dibuat (demo). Cek panel kode di bawah.');
+}
+function doLogin(){
+  const r=startLogin($('#lgContact').value);
+  if(!r.ok){toast(r.msg,'err');return}
+  authStage='otp';renderRoute();
+}
+function doVerifyOTP(){
+  const code=$('#otpCode').value;
+  const r=verifyOTP(SESSION.pendingUserId,code);
+  if(!r.ok){toast(r.msg,'err');return}
+  delete SESSION.pendingUserId;saveSession(SESSION);
+  authStage='form';
+  const u=r.user;
+  if(u.kycStatus==='approved'){location.hash='#/akun';toast('Berhasil masuk. Selamat datang, '+u.name+'.')}
+  else{location.hash='#/verifikasi';toast('Masuk berhasil. Lengkapi verifikasi data diri.')}
+}
+function doResendOTP(){
+  const u=resendOTP();if(!u){toast('Tidak ada sesi OTP aktif.','err');return}
+  renderRoute();toast('OTP baru dibuat (demo): '+u.otp,'warn');
+}
+/* owner login sub-form */
+function viewOwnerLogin(){
+  return `<section class="auth-wrap"><div class="panel-box">
+    <span class="sec-tag" style="display:block;margin-bottom:10px">Area Pemilik</span>
+    <h3 style="margin-bottom:18px">Masuk Panel Owner</h3>
+    <div class="field"><label>Username Owner</label><input id="owUser" value="owner"></div>
+    <div class="field"><label>Kata Sandi</label><input id="owPass" type="password" placeholder="Kata sandi owner"></div>
+    <button class="btn btn-gold btn-block" onclick="doOwnerLogin()">${I.key} Masuk Panel Owner</button>
+    <p class="hint">Hanya owner yang boleh menerbitkan analisa dan mengatur harga paket. Default demo: <span class="mono">owner / owner123</span> — ganti setelah masuk di menu Pengaturan.</p>
+    <button class="btn btn-ghost btn-sm" style="margin-top:14px" onclick="authMode='login';renderRoute()">← Kembali ke Masuk Member</button>
+  </div></section>`;
+}
+function doOwnerLogin(){
+  const r=ownerLogin($('#owUser').value,$('#owPass').value);
+  if(!r.ok){toast(r.msg,'err');return}
+  location.hash='#/admin';toast('Selamat datang, Owner.');
+}
+
+/* ================= VIEW: VERIFIKASI DATA DIRI (KYC) ================= */
+function viewVerifikasi(){
+  const u=me();
+  if(!u)return `<section class="auth-wrap"><div class="panel-box">
+    <h3 style="margin-bottom:14px">Verifikasi Data Diri</h3>
+    <p class="lead-muted" style="margin-bottom:18px">Masuk atau daftar terlebih dahulu sebelum mengajukan verifikasi.</p>
+    <div style="display:flex;gap:10px"><a class="btn btn-gold" href="#/masuk">Daftar / Masuk</a><a class="btn btn-ghost" href="#/">Beranda</a></div>
+  </div></section>`;
+  const[label,cls]=kycLabel(u.kycStatus);
+  if(u.kycStatus==='approved')return `<section class="auth-wrap"><div class="panel-box" style="text-align:center">
+    <div style="width:60px;height:60px;border-radius:50%;background:var(--bull-dim);color:var(--bull);display:flex;align-items:center;justify-content:center;margin:0 auto 16px">${I.check.replace('class="ico"','class="ico" style="width:28px;height:28px"')}</div>
+    <h3 style="margin-bottom:10px">Verifikasi Data Diri Disetujui</h3>
+    <p class="lead-muted" style="margin-bottom:20px">Akun Anda sudah terverifikasi. Tinggal pilih paket untuk membuka seluruh analisa member.</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><a class="btn btn-gold" href="#/layanan">Pilih Paket</a><a class="btn btn-ghost" href="#/akun">Dashboard Saya</a></div>
+  </div></section>`;
+
+  const k=u.kyc||{};
+  return `<section class="auth-wrap"><div class="panel-box">
+    <h3 style="margin-bottom:6px">Verifikasi Data Diri (KTP)</h3>
+    <p class="lead-muted" style="font-size:13.5px;margin-bottom:16px">Data hanya digunakan untuk verifikasi member dan ditinjau owner. Status saat ini: <span class="badge ${cls}">${label}</span></p>
+    ${u.kycStatus==='pending'?`<div class="demo-otp" style="background:var(--gold-dim);border-color:var(--gold);color:var(--gold)">Pengajuan Anda sedang ditinjau owner. Pantau halaman ini setelah ada persetujuan.</div>`:''}
+    ${u.kycStatus==='rejected'?`<div class="demo-otp" style="background:var(--bear-dim);border-color:var(--bear);color:var(--bear)">Pengajuan sebelumnya ditolak. Periksa kembali data dan unggah ulang foto KTP yang jelas.</div>`:''}
+    <div class="form-grid">
+      <div class="field"><label>NIK (16 digit)</label><input id="kyNik" maxlength="16" inputmode="numeric" value="${esc(k.nik||'')}" placeholder="Nomor Induk Kependudukan"></div>
+      <div class="field"><label>Nama Sesuai KTP</label><input id="kyName" value="${esc(k.fullName||'')}" placeholder="Nama lengkap di KTP"></div>
+      <div class="field"><label>Tanggal Lahir</label><input id="kyBirth" type="date" value="${esc(k.birth||'')}"></div>
+      <div class="field"><label>Nomor HP Terdaftar</label><input value="${esc(u.phone)}" disabled style="opacity:.6"></div>
+      <div class="field full"><label>Alamat Sesuai KTP</label><textarea id="kyAddress" placeholder="Jalan, nomor RT/RW, kelurahan, kecamatan, kota, provinsi">${esc(k.address||'')}</textarea></div>
+      <div class="field full"><label>Foto KTP (depan)</label>
+        <input type="file" id="kyFile" accept="image/*" onchange="previewKtp(this)">
+        <div id="ktpPreview" style="margin-top:12px">${k.ktp?`<img class="ktp-preview" src="${k.ktp}" alt="Pratinjau KTP">`:''}</div>
+      </div>
+    </div>
+    <button class="btn btn-gold btn-block" onclick="doKYC()">${I.upload} Kirim untuk Ditinjau Owner</button>
+    <p class="hint">Di versi nyata, KTP dienkripsi dan diverifikasi melalui penyedia KYC resmi. Pada prototype ini data tersimpan lokal di browser Anda.</p>
+  </div></section>`;
+}
+let ktpDataUrl=null;
+function previewKtp(input){
+  const f=input.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{ktpDataUrl=e.target.result;$('#ktpPreview').innerHTML=`<img class="ktp-preview" src="${ktpDataUrl}" alt="Pratinjau KTP">`};
+  r.readAsDataURL(f);
+}
+function doKYC(){
+  const u=me();
+  ktpDataUrl=ktpDataUrl||(u.kyc&&u.kyc.ktp);
+  const r=submitKYC({nik:$('#kyNik').value,fullName:$('#kyName').value,birth:$('#kyBirth').value,address:$('#kyAddress').value,ktp:ktpDataUrl});
+  if(!r.ok){toast(r.msg,'err');return}
+  ktpDataUrl=null;renderRoute();toast('Pengajuan verifikasi dikirim. Menunggu persetujuan owner.','warn');
+}
+
+/* ================= VIEW: DASHBOARD MEMBER ================= */
+function daysLeft(iso){const ms=new Date(iso).getTime()-Date.now();return Math.max(0,Math.ceil(ms/86400000))}
+function viewAkun(){
+  const u=me();
+  if(!u)return `<section class="auth-wrap"><div class="panel-box"><h3 style="margin-bottom:14px">Dashboard Member</h3>
+  <p class="lead-muted" style="margin-bottom:18px">Silakan masuk untuk melihat langganan dan analisa Anda.</p>
+  <a class="btn btn-gold" href="#/masuk">Daftar / Masuk</a></div></section>`;
+  const[kl,kc]=kycLabel(u.kycStatus);
+  const plan=u.member&&u.member.planId?DB.packages.find(p=>p.id===u.member.planId):null;
+  const active=planActive(u);
+  const signals=DB.analyses.filter(a=>a.status==='published');
+  return `<section class="block wrap">
+  <div class="admin-head"><div><span class="sec-tag">Dashboard</span><h2 style="font-size:26px;margin-top:6px">Halo, ${esc(u.name)}</h2></div>
+    <button class="btn btn-ghost btn-sm" onclick="logout()">${I.logout} Keluar</button></div>
+
+  <div class="profile-hero">
+    <div class="avatar" style="width:58px;height:58px;font-size:22px">${esc(u.name.slice(0,1).toUpperCase())}</div>
+    <div style="min-width:0;flex:1">
+      <b style="font-size:17px">${esc(u.name)}</b>
+      <div class="lead-muted mono" style="font-size:13px;margin-top:4px">${esc(u.email)} · ${esc(u.phone)}</div>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <span class="badge ${kc}">${I.id} Verifikasi: ${kl}</span>
+        <span class="badge ${active?'ok':'wait'}">${active?'Langganan Aktif':'Belum Berlangganan'}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="two-col" style="margin-bottom:24px">
+    <div class="panel-box">
+      <h3 style="margin-bottom:14px">Status Keanggotaan</h3>
+      ${active?`
+        <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Paket</span><b>${esc(plan.name)}</b></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Aktif hingga</span><b class="mono">${new Date(u.member.until).toLocaleDateString('id-ID')}</b></div>
+        <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Sisa hari</span><b class="mono" style="color:var(--bull)">${daysLeft(u.member.until)} hari</b></div>
+        <button class="btn btn-ghost btn-sm btn-block" style="margin-top:14px" onclick="location.hash='#/layanan'">${I.card} Ganti / Perpanjang Paket</button>`
+      :`<p class="lead-muted" style="margin-bottom:14px">Anda belum memiliki paket aktif. Pilih paket untuk membuka analisa penuh.</p>
+        <button class="btn btn-gold btn-block" onclick="location.hash='#/layanan'">${I.card} Lihat Paket Langganan</button>`}
+    </div>
+    <div class="panel-box">
+      <h3 style="margin-bottom:14px">Verifikasi Identitas</h3>
+      <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Status</span><span class="badge ${kc}">${kl}</span></div>
+      ${u.kyc?`<div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">NIK</span><span class="mono">${u.kyc.nik.slice(0,4)}****${u.kyc.nik.slice(-4)}</span></div>
+      <div style="display:flex;justify-content:space-between;padding:8px 0"><span class="lead-muted">Nama KTP</span><span>${esc(u.kyc.fullName)}</span></div>`:''}
+      <button class="btn ${u.kycStatus==='approved'?'btn-ghost':'btn-cy'} btn-sm btn-block" style="margin-top:14px" onclick="location.hash='#/verifikasi'">
+        ${u.kycStatus==='approved'?I.eye+' Lihat Data Verifikasi':I.id+' Lengkapi / Perbarui Verifikasi'}</button>
+    </div>
+  </div>
+
+  <div class="panel-box" style="padding:22px">
+    <h3 style="margin-bottom:16px">${I.signal} Akses Analisa Saya</h3>
+    ${active&&u.kycStatus==='approved'?`<p class="lead-muted" style="margin-bottom:14px">Akses penuh aktif. Tekan kartu untuk membuka analisa lengkap.</p>`
+    :`<div class="lock-card" style="margin-bottom:14px"><p class="lead-muted">Akses penuh terbuka setelah verifikasi disetujui dan paket aktif.</p></div>`}
+    <div class="feed" style="grid-template-columns:repeat(3,1fr)">${signals.slice(0,3).map(a=>signalCard(a)).join('')}</div>
+    <div style="margin-top:16px"><a class="btn btn-ghost btn-sm" href="#/analisa">Buka Semua Analisa →</a></div>
+  </div>
+  </section>`;
+}
+
+//__MEMBER_RENDER__END__
+/* ================= PANEL OWNER (HANYA OWNER) ================= */
+let adminTab='ringkasan', editAId=null, editPId=null;
+
+function viewAdmin(){
+  if(!SESSION.owner)return `<section class="auth-wrap"><div class="panel-box">
+    <h3 style="margin-bottom:14px">Akses Terbatas</h3><p class="lead-muted" style="margin-bottom:18px">Halaman ini khusus pemilik layanan. Masuk dengan akun owner.</p>
+    <a class="btn btn-gold" href="#/masuk">Masuk sebagai Owner</a></div></section>`;
+  const tabs=[['ringkasan','Ringkasan',I.grid],['analisa','Kelola Analisa',I.chart],['paket','Paket & Harga',I.card],['pengguna','Pengguna & Verifikasi',I.users],['pengaturan','Pengaturan',I.key]];
+  return `<section class="block wrap"><div class="admin-shell">
+  <aside class="admin-side">
+    <div style="padding:10px 13px 16px"><b>Panel Owner</b><div class="lead-muted mono" style="font-size:11px">${esc(DB.settings.brand)}</div></div>
+    ${tabs.map(([k,t,ic])=>`<button class="${adminTab===k?'on':''}" onclick="adminTab='${k}';renderRoute()">${ic}${t}</button>`).join('')}
+    <button onclick="logout()">${I.logout} Keluar</button>
+  </aside>
+  <div class="admin-main">${adminContent()}</div>
+  </div></section>`;
+}
+
+function adminContent(){
+  if(adminTab==='ringkasan')return adRingkasan();
+  if(adminTab==='analisa')return adAnalisa();
+  if(adminTab==='paket')return adPaket();
+  if(adminTab==='pengguna')return adPengguna();
+  return adPengaturan();
+}
+function adRingkasan(){
+  const pub=DB.analyses.filter(a=>a.status==='published').length;
+  const draft=DB.analyses.length-pub;
+  const pending=DB.users.filter(u=>u.kycStatus==='pending').length;
+  const activeMem=DB.users.filter(planActive).length;
+  return `<div class="admin-head"><div><span class="sec-tag">Ringkasan</span><h2 style="font-size:24px;margin-top:6px">Status Layanan</h2></div></div>
+  <div class="kpis">
+    <div class="kpi"><b>${DB.analyses.length}</b><span>Total analisa</span></div>
+    <div class="kpi"><b style="color:var(--bull)">${pub}</b><span>Tayang (published)</span></div>
+    <div class="kpi"><b style="color:var(--gold)">${draft}</b><span>Draft menunggu tayang</span></div>
+    <div class="kpi"><b>${DB.users.length}</b><span>Pengguna terdaftar</span></div>
+    <div class="kpi"><b style="color:var(--cy)">${pending}</b><span>KYC menunggu review</span></div>
+    <div class="kpi"><b style="color:var(--bull)">${activeMem}</b><span>Member aktif berlangganan</span></div>
+    <div class="kpi"><b>${DB.packages.filter(p=>p.active).length}</b><span>Paket aktif ditawarkan</span></div>
+    <div class="kpi"><b>${DB.packages.filter(p=>p.featured).length}</b><span>Paket unggulan</span></div>
+  </div>
+  <div class="tbl-wrap"><table><colgroup><col style="width:44%"><col style="width:18%"><col style="width:16%"><col style="width:22%"></colgroup>
+  <thead><tr><th>Analisa Terbaru</th><th>Pair</th><th>Arah</th><th>Status</th></tr></thead>
+  <tbody>${DB.analyses.slice().reverse().slice(0,6).map(a=>`<tr><td>${esc(a.title)}</td><td class="mono">${esc(a.pair)}</td><td><span class="pill ${a.dir==='BUY'?'buy':'sell'}">${a.dir}</span></td><td><span class="badge ${a.status==='published'?'ok':'wait'}">${a.status==='published'?'Tayang':'Draft'}</span></td></tr>`).join('')||'<tr><td colspan="4" class="empty">Belum ada data.</td></tr>'}</tbody></table></div>`;
+}
+
+/* ---------- kelola analisa ---------- */
+function adAnalisa(){
+  return `<div class="admin-head"><div><span class="sec-tag">Kelola Analisa</span><h2 style="font-size:24px;margin-top:6px">Unggah & Terbitkan Sinyal</h2></div>
+  <button class="btn btn-gold btn-sm" onclick="openAnalysisForm()">${I.plus} Unggah Analisa Baru</button></div>
+  <div class="tbl-wrap"><table><colgroup><col style="width:34%"><col style="width:13%"><col style="width:9%"><col style="width:11%"><col style="width:13%"><col style="width:20%"></colgroup>
+  <thead><tr><th>Judul</th><th>Pair / TF</th><th>Arah</th><th>Tanggal</th><th>Status</th><th>Aksi</th></tr></thead>
+  <tbody>${DB.analyses.map(a=>`<tr>
+    <td>${esc(a.title)}</td>
+    <td class="mono">${esc(a.pair)} · ${esc(a.tf)}</td>
+    <td><span class="pill ${a.dir==='BUY'?'buy':'sell'}">${a.dir}</span></td>
+    <td class="mono">${esc(a.date)}</td>
+    <td><button class="badge ${a.status==='published'?'ok':'wait'}" style="border:none;cursor:pointer" onclick="toggleAnalysisStatus('${a.id}')">${a.status==='published'?'Tayang':'Draft'}</button></td>
+    <td style="display:flex;gap:7px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="openAnalysisForm('${a.id}')">${I.edit}</button>
+      <button class="btn btn-ghost btn-sm" onclick="toggleFeatured('${a.id}')" title="Jadikan unggulan">${I.star}</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--bear)" onclick="deleteAnalysis('${a.id}')">${I.trash}</button>
+    </td></tr>`).join('')||'<tr><td colspan="6" class="empty">Belum ada analisa. Klik tombol unggah.</td></tr>'}</tbody></table></div>
+  <p class="hint" style="margin-top:14px">Hanya owner yang bisa mengunggah analisa. Klik badge status untuk mengubah Draft ↔ Tayang; ikon bintang menandai analisa unggulan di beranda.</p>`;
+}
+function openAnalysisForm(id){
+  editAId=id||null;
+  const a=id?DB.analyses.find(x=>x.id===id):{pair:'EURUSD',tf:'H4',dir:'BUY',entry:'',sl:'',tp:'',date:todayISO(),title:'',body:'',status:'draft',featured:false,img:null};
+  openModal(`<h3>${id?'Edit Analisa':'Unggah Analisa Baru'}</h3>
+  <div class="form-grid">
+    <div class="field full"><label>Judul Analisa</label><input id="anTitle" value="${esc(a.title)}" placeholder="Contoh: EUR/USD — Bias turun di resistance 1,0850"></div>
+    <div class="field"><label>Pair</label><select id="anPair">${['EURUSD','GBPUSD','XAUUSD','USDJPY','BTCUSD','NAS100','US30','USDCHF'].map(p=>`<option ${p===a.pair?'selected':''}>${p}</option>`).join('')}</select></div>
+    <div class="field"><label>Timeframe</label><select id="anTf">${['M5','M15','M30','H1','H4','D1'].map(t=>`<option ${t===a.tf?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="field"><label>Arah Sinyal</label><select id="anDir"><option ${a.dir==='BUY'?'selected':''}>BUY</option><option ${a.dir==='SELL'?'selected':''}>SELL</option></select></div>
+    <div class="field"><label>Tanggal</label><input id="anDate" type="date" value="${esc(a.date)}"></div>
+    <div class="field"><label>Entry</label><input id="anEntry" value="${esc(a.entry)}" placeholder="1,0846"></div>
+    <div class="field"><label>Stop Loss</label><input id="anSl" value="${esc(a.sl)}" placeholder="1,0878"></div>
+    <div class="field"><label>Take Profit</label><input id="anTp" value="${esc(a.tp)}" placeholder="1,0792"></div>
+    <div class="field"><label>Grafik / Chart (opsional)</label><input type="file" accept="image/*" onchange="previewChartImg(this)"></div>
+    <div class="field full"><label>Isi Analisa (alasan, konfluensi, catatan eksekusi)</label><textarea id="anBody" style="min-height:130px" placeholder="Jelaskan struktur harga, indikator, konteks sesi, dan aturan eksekusi…">${esc(a.body)}</textarea></div>
+    <div class="field full"><label class="lead-muted"><input type="checkbox" id="anFeatured" ${a.featured?'checked':''} style="width:auto"> Tampilkan sebagai analisa unggulan</label></div>
+  </div>
+  <div id="chartPreview" style="margin-bottom:12px">${a.img?`<img src="${a.img}" style="max-height:160px;border-radius:10px;border:1px solid var(--line)">`:''}</div>
+  <div class="modal-foot">
+    <button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+    <button class="btn btn-ghost" onclick="saveAnalysis('draft')">Simpan Draft</button>
+    <button class="btn btn-gold" onclick="saveAnalysis('published')">${I.signal} Terbitkan</button>
+  </div>`);
+}
+let chartImgData=null;
+function previewChartImg(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{chartImgData=e.target.result;$('#chartPreview').innerHTML=`<img src="${chartImgData}" style="max-height:160px;border-radius:10px;border:1px solid var(--line)">`};r.readAsDataURL(f)}
+function saveAnalysis(status){
+  const title=$('#anTitle').value.trim();
+  if(!title){toast('Judul wajib diisi.','err');return}
+  const entry=$('#anEntry').value.trim();if(!entry){toast('Level Entry wajib diisi.','err');return}
+  const data={title,pair:$('#anPair').value,tf:$('#anTf').value,dir:$('#anDir').value,date:$('#anDate').value||todayISO(),entry,sl:$('#anSl').value.trim(),tp:$('#anTp').value.trim(),body:$('#anBody').value.trim(),featured:$('#anFeatured').checked,status,img:chartImgData!==null?chartImgData:(id?DB.analyses.find(x=>x.id===id).img:null)};
+  if(editAId){Object.assign(DB.analyses.find(x=>x.id===editAId),data);toast('Analisa diperbarui.')}
+  else{DB.analyses.unshift(Object.assign({id:uid()},data));toast('Analisa ditambahkan.')}
+  chartImgData=null;saveDB();closeModal();renderRoute();
+}
+function toggleAnalysisStatus(id){const a=DB.analyses.find(x=>x.id===id);a.status=a.status==='published'?'draft':'published';saveDB();renderRoute();toast('Status: '+(a.status==='published'?'Tayang':'Draft')+'.')}
+function toggleFeatured(id){const a=DB.analyses.find(x=>x.id===id);a.featured=!a.featured;saveDB();renderRoute()}
+function deleteAnalysis(id){if(!confirm('Hapus analisa ini secara permanen?'))return;DB.analyses=DB.analyses.filter(x=>x.id!==id);saveDB();renderRoute();toast('Analisa dihapus.','warn')}
+
+/* ---------- paket & harga ---------- */
+function adPaket(){
+  return `<div class="admin-head"><div><span class="sec-tag">Paket & Harga</span><h2 style="font-size:24px;margin-top:6px">Atur Harga Layanan</h2></div>
+  <button class="btn btn-gold btn-sm" onclick="openPackageForm()">${I.plus} Tambah Paket</button></div>
+  <div class="price-grid">${DB.packages.map(p=>`<div class="plan ${p.featured?'featured':''}">
+    ${!p.active?'<span class="badge no" style="position:absolute;top:14px;right:14px">Nonaktif</span>':''}
+    <h3>${esc(p.name)}</h3><div class="pname">per ${esc(p.cycle)}</div>
+    <div class="price">${fmtIDR(p.price)}</div>
+    <ul>${p.features.map(f=>`<li>${I.check}${esc(f)}</li>`).join('')}</ul>
+    <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:auto">
+      <button class="btn btn-ghost btn-sm" onclick="openPackageForm('${p.id}')">${I.edit} Ubah</button>
+      <button class="btn btn-ghost btn-sm" onclick="togglePackageActive('${p.id}')">${p.active?'Nonaktifkan':'Aktifkan'}</button>
+      <button class="btn btn-ghost btn-sm" style="color:var(--bear)" onclick="deletePackage('${p.id}')">${I.trash}</button>
+    </div></div>`).join('')}</div>
+  <p class="hint" style="margin-top:14px">Perubahan harga, nama, dan benefit langsung tampil di halaman Layanan & Harga publik.</p>`;
+}
+function openPackageForm(id){
+  editPId=id||null;
+  const p=id?DB.packages.find(x=>x.id===id):{name:'',cycle:'bulan',price:99000,featured:false,active:true,features:['']};
+  openModal(`<h3>${id?'Ubah Paket':'Tambah Paket'}</h3>
+  <div class="form-grid">
+    <div class="field"><label>Nama Paket</label><input id="pkName" value="${esc(p.name)}" placeholder="Contoh: Trader Pro Gold"></div>
+    <div class="field"><label>Periode</label><select id="pkCycle"><option ${p.cycle==='bulan'?'selected':''}>bulan</option><option ${p.cycle==='minggu'?'selected':''}>minggu</option><option ${p.cycle==='tahun'?'selected':''}>tahun</option></select></div>
+    <div class="field"><label>Harga (angka, tanpa titik)</label><input id="pkPrice" type="number" min="0" value="${p.price}"></div>
+    <div class="field"><label>Status</label><select id="pkActive"><option value="1" ${p.active?'selected':''}>Aktif ditawarkan</option><option value="0" ${!p.active?'selected':''}>Nonaktif (disembunyikan)</option></select></div>
+    <div class="field full"><label>Benefit (satu baris satu poin)</label><textarea id="pkFeatures" style="min-height:120px">${esc(p.features.join('\n'))}</textarea></div>
+    <div class="field full"><label class="lead-muted"><input type="checkbox" id="pkFeatured" ${p.featured?'checked':''} style="width:auto"> Tandai sebagai paket unggulan (highlight)</label></div>
+  </div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Batal</button>
+  <button class="btn btn-gold" onclick="savePackage()">${I.check} Simpan Paket</button></div>`);
+}
+function savePackage(){
+  const name=$('#pkName').value.trim();const price=Number($('#pkPrice').value);
+  if(!name){toast('Nama paket wajib diisi.','err');return}
+  if(!(price>=0)){toast('Harga tidak valid.','err');return}
+  const features=$('#pkFeatures').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const data={name,cycle:$('#pkCycle').value,price,active:$('#pkActive').value==='1',featured:$('#pkFeatured').checked,features};
+  if(editPId)Object.assign(DB.packages.find(x=>x.id===editPId),data);
+  else DB.packages.push(Object.assign({id:uid()},data));
+  saveDB();closeModal();renderRoute();toast('Paket tersimpan. Harga publik diperbarui.');
+}
+function togglePackageActive(id){const p=DB.packages.find(x=>x.id===id);p.active=!p.active;saveDB();renderRoute()}
+function deletePackage(id){if(!confirm('Hapus paket ini?'))return;DB.packages=DB.packages.filter(x=>x.id!==id);saveDB();renderRoute();toast('Paket dihapus.','warn')}
+
+/* ---------- pengguna & verifikasi ---------- */
+function adPengguna(){
+  return `<div class="admin-head"><div><span class="sec-tag">Pengguna & Verifikasi</span><h2 style="font-size:24px;margin-top:6px">Review Data Member</h2></div></div>
+  <div class="tbl-wrap"><table><colgroup><col style="width:20%"><col style="width:22%"><col style="width:16%"><col style="width:16%"><col style="width:26%"></colgroup>
+  <thead><tr><th>Nama</th><th>Kontak</th><th>Verifikasi KTP</th><th>Langganan</th><th>Aksi Owner</th></tr></thead>
+  <tbody>${DB.users.map(u=>{
+    const[kl,kc]=kycLabel(u.kycStatus);const active=planActive(u);
+    return `<tr><td>${esc(u.name)}</td>
+    <td><div class="mono" style="font-size:12px">${esc(u.email)}</div><div class="mono" style="font-size:12px">${esc(u.phone)}</div></td>
+    <td><span class="badge ${kc}">${kl}</span></td>
+    <td>${active?`<span class="badge ok">Aktif · ${daysLeft(u.member.until)}h</span>`:'<span class="badge wait">Tidak aktif</span>'}</td>
+    <td style="display:flex;gap:7px;flex-wrap:wrap">
+      ${u.kyc?`<button class="btn btn-ghost btn-sm" onclick="viewKtp('${u.id}')">${I.eye} KTP</button>`:''}
+      ${u.kycStatus==='pending'?`<button class="btn btn-bull btn-sm" onclick="reviewKyc('${u.id}','approved')">Setujui</button>
+      <button class="btn btn-bear btn-sm" onclick="reviewKyc('${u.id}','rejected')">Tolak</button>`:''}
+      ${active?`<button class="btn btn-ghost btn-sm" onclick="revokeMembership('${u.id}')">Hentikan Langganan</button>`:`<button class="btn btn-cy btn-sm" onclick="grantMembership('${u.id}')">Aktifkan 30 Hari</button>`}
+      <button class="btn btn-ghost btn-sm" style="color:var(--bear)" onclick="deleteUser('${u.id}')">${I.trash}</button>
+    </td></tr>`}).join('')||'<tr><td colspan="5" class="empty">Belum ada pengguna terdaftar. Pengguna muncul setelah mereka daftar & OTP.</td></tr>'}</tbody></table></div>`;
+}
+function viewKtp(id){const u=DB.users.find(x=>x.id===id);if(!u||!u.kyc)return;
+  openModal(`<h3>Data KTP — ${esc(u.name)}</h3>
+  ${u.kyc.ktp?`<img src="${u.kyc.ktp}" style="width:100%;border-radius:12px;border:1px solid var(--line);margin-bottom:14px">`:''}
+  <div class="field"><label>NIK</label><div class="mono">${esc(u.kyc.nik)}</div></div>
+  <div class="field"><label>Nama Sesuai KTP</label><div>${esc(u.kyc.fullName)}</div></div>
+  <div class="field"><label>Tanggal Lahir</label><div>${esc(u.kyc.birth)}</div></div>
+  <div class="field"><label>Alamat</label><div class="lead-muted">${esc(u.kyc.address)}</div></div>
+  <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal()">Tutup</button>
+  ${u.kycStatus==='pending'?`<button class="btn btn-bull" onclick="reviewKyc('${u.id}','approved');closeModal()">Setujui</button>
+  <button class="btn btn-bear" onclick="reviewKyc('${u.id}','rejected');closeModal()">Tolak</button>`:''}</div>`);
+}
+function reviewKyc(id,status){const u=DB.users.find(x=>x.id===id);u.kycStatus=status;saveDB();renderRoute();toast(status==='approved'?'Verifikasi disetujui.':'Verifikasi ditolak.','warn')}
+function grantMembership(id){const u=DB.users.find(x=>x.id===id);const plan=DB.packages.find(p=>p.active)||DB.packages[0];
+  u.member={active:true,planId:plan?plan.id:null,start:new Date().toISOString(),until:new Date(Date.now()+30*86400000).toISOString()};saveDB();renderRoute();toast('Langganan 30 hari diaktifkan.')}
+function revokeMembership(id){const u=DB.users.find(x=>x.id===id);u.member.active=false;saveDB();renderRoute();toast('Langganan dihentikan.','warn')}
+function deleteUser(id){if(!confirm('Hapus pengguna ini beserta datanya?'))return;DB.users=DB.users.filter(x=>x.id!==id);saveDB();renderRoute()}
+
+/* ---------- pengaturan ---------- */
+function adPengaturan(){
+  const s=DB.settings;
+  return `<div class="admin-head"><div><span class="sec-tag">Pengaturan</span><h2 style="font-size:24px;margin-top:6px">Identitas & Keamanan Owner</h2></div></div>
+  <div class="two-col">
+  <div class="panel-box"><h3 style="margin-bottom:16px">Identitas Layanan</h3>
+    <div class="field"><label>Nama Brand</label><input id="stBrand" value="${esc(s.brand)}"></div>
+    <div class="field"><label>Tagline</label><input id="stTagline" value="${esc(s.tagline)}"></div>
+    <div class="field"><label>WhatsApp (kode negara, contoh 62812…)</label><input id="stWa" value="${esc(s.wa)}"></div>
+    <div class="field"><label>Email</label><input id="stEmail" value="${esc(s.email)}"></div>
+    <div class="field"><label>Alamat</label><input id="stAddress" value="${esc(s.address)}"></div>
+    <button class="btn btn-gold" onclick="saveSettings()">Simpan Pengaturan</button>
+  </div>
+  <div>
+  <div class="panel-box" style="margin-bottom:16px"><h3 style="margin-bottom:16px">${I.key} Kata Sandi Owner</h3>
+    <div class="field"><label>Sandi Lama</label><input id="pwOld" type="password"></div>
+    <div class="field"><label>Sandi Baru (min. 6 karakter)</label><input id="pwNew" type="password"></div>
+    <div class="field"><label>Ulangi Sandi Baru</label><input id="pwNew2" type="password"></div>
+    <button class="btn btn-cy" onclick="changeOwnerPass()">Ubah Sandi Owner</button>
+  </div>
+  <div class="panel-box"><h3 style="margin-bottom:16px">${I.download} Data & Cadangan</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">${I.download} Ekspor Data JSON</button>
+      <button class="btn btn-ghost btn-sm" onclick="document.getElementById('impFile').click()">${I.upload} Impor Data JSON</button>
+      <input type="file" id="impFile" accept="application/json" style="display:none" onchange="importData(this)">
+      <button class="btn btn-bear btn-sm" onclick="resetAllData()">Reset ke Data Demo</button>
+    </div>
+    <p class="hint">Data tersimpan di localStorage browser. Ekspor JSON untuk cadangan sebelum berpindah perangkat.</p>
+  </div>
+  </div></div>`;
+}
+function saveSettings(){const s=DB.settings;
+  s.brand=$('#stBrand').value.trim()||s.brand;s.tagline=$('#stTagline').value.trim();
+  s.wa=$('#stWa').value.trim();s.email=$('#stEmail').value.trim();s.address=$('#stAddress').value.trim();
+  saveDB();renderRoute();toast('Pengaturan disimpan.')}
+function changeOwnerPass(){
+  const oldP=$('#pwOld').value,np=$('#pwNew').value,np2=$('#pwNew2').value;
+  if(hash(oldP)!==DB.settings.ownerPassHash){toast('Sandi lama salah.','err');return}
+  if(np.length<6){toast('Sandi baru minimal 6 karakter.','err');return}
+  if(np!==np2){toast('Ulangi sandi tidak sama.','err');return}
+  DB.settings.ownerPassHash=hash(np);saveDB();toast('Sandi owner diperbarui.');$('#pwOld').value=$('#pwNew').value=$('#pwNew2').value='';
+}
+function exportData(){const blob=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='fxvault-data-'+todayISO()+'.json';a.click();URL.revokeObjectURL(a.href)}
+function importData(input){const f=input.files[0];if(!f)return;const r=new FileReader();
+  r.onload=e=>{try{const d=JSON.parse(e.target.result);if(!d.settings||!d.packages)throw 0;DB=d;saveDB();renderRoute();toast('Data berhasil diimpor.')}catch(e){toast('File JSON tidak valid.','err')}};r.readAsText(f)}
+function resetAllData(){if(!confirm('Reset seluruh data ke contoh demo? Data pengguna & analisa Anda akan hilang.'))return;
+  localStorage.removeItem(DB_KEY);DB=seedDB();saveDB();renderRoute();toast('Data dikembalikan ke demo.','warn')}
+
+//__ADMIN_RENDER__END__
+/* ================= ROUTER & INIT ================= */
+function renderRoute(){
+  renderNav();
+  const h=(location.hash||'#/').replace('#','')||'/';
+  let html='';
+  switch(h){
+    case '/': html=viewHome();break;
+    case '/layanan': html=viewLayanan();break;
+    case '/analisa': html=viewAnalisa();break;
+    case '/tentang': html=viewTentang();break;
+    case '/kontak': html=viewKontak();break;
+    case '/masuk': html=authMode==='owner'?viewOwnerLogin():viewMasuk();break;
+    case '/verifikasi': html=viewVerifikasi();break;
+    case '/akun': html=viewAkun();break;
+    case '/admin': html=viewAdmin();break;
+    default: html=viewHome();
+  }
+  $('#app').innerHTML=html+footerHTML();
+  window.scrollTo({top:0,behavior:'instant' in window?'instant':'auto'});
+}
+window.addEventListener('hashchange',renderRoute);
+$('#burgerBtn').addEventListener('click',()=>$('#mobileMenu').classList.toggle('open'));
+tickerHTML();
+renderRoute();
+
+//__ROUTER_INIT__END__
+</script>
+</body>
+</html>
